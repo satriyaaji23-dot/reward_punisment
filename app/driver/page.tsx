@@ -5,6 +5,7 @@ import {
   AlertCircle,
   AlertTriangle,
   Award,
+  BookOpen,
   CheckCircle,
   Clock,
   FileText,
@@ -22,12 +23,14 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthGate';
 import NotificationBell from '@/components/NotificationBell';
 import {
+  buildTariffDisplayRows,
+  calculateFinalPayout,
   formatRupiah,
   getEscalationStatus,
-  RCA_OPTIONS,
 } from '@/lib/calculation';
+import { useOtifRules } from '@/lib/useOtifRules';
 
-type DriverTab = 'ringkasan' | 'ajuan' | 'leaderboard';
+type DriverTab = 'ringkasan' | 'ajuan' | 'leaderboard' | 'aturan';
 type TripFilter = 'ALL' | 'ONTIME' | 'LATE' | 'REJECTED';
 
 interface DriverInfo {
@@ -96,6 +99,7 @@ interface RingkasRow {
 
 export default function DriverPortalPage() {
   const { profile, signOut } = useAuth();
+  const { rules } = useOtifRules();
   const driverId = profile.driver_id;
 
   const [activeTab, setActiveTab] = useState<DriverTab>('ringkasan');
@@ -425,15 +429,12 @@ export default function DriverPortalPage() {
       ? summary.net_slide12
       : summary.net_slide7
     : 0;
-  const payout = summary
-    ? skema === 'SLIDE_12'
-      ? summary.payout_slide12
-      : summary.payout_slide7
-    : 0;
+  const payout = calculateFinalPayout(netSaldo, rules.policy);
   const escalation = getEscalationStatus(
     netSaldo,
     summary?.driver_fault ?? 0,
-    summary?.tipe_armada ?? driverInfo?.vendor?.tipe_armada ?? 'MITRA'
+    summary?.tipe_armada ?? driverInfo?.vendor?.tipe_armada ?? 'MITRA',
+    rules.policy
   );
 
   return (
@@ -489,8 +490,8 @@ export default function DriverPortalPage() {
               onChange={(e) => setSkema(e.target.value as 'SLIDE_12' | 'SLIDE_7')}
               className="bg-red-700 border border-red-600 rounded-lg px-3 py-1.5 font-medium text-white"
             >
-              <option value="SLIDE_12">Tarif Slide 12</option>
-              <option value="SLIDE_7">Simulasi Slide 7</option>
+              <option value="SLIDE_12">{rules.policy.skema_slide12_label}</option>
+              <option value="SLIDE_7">{rules.policy.skema_slide7_label}</option>
             </select>
 
             <NotificationBell
@@ -522,6 +523,7 @@ export default function DriverPortalPage() {
               badge: unverifiedLateCount,
             },
             { id: 'leaderboard', label: 'Peringkat Driver', icon: Trophy },
+            { id: 'aturan', label: 'Aturan & Tarif', icon: BookOpen },
           ].map((t) => {
             const Icon = t.icon;
             return (
@@ -604,7 +606,7 @@ export default function DriverPortalPage() {
 
               <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
-                  <span>ESTIMASI PENCAIRAN (TGL 21)</span>
+                  <span>ESTIMASI PENCAIRAN (TGL {rules.policy.payout_day})</span>
                   <Wallet className="w-4 h-4 text-emerald-600" />
                 </div>
                 <p className="text-2xl font-bold mt-2 text-emerald-700">
@@ -700,7 +702,7 @@ export default function DriverPortalPage() {
                       const rpVal = skema === 'SLIDE_12' ? row.rp_slide12 : row.rp_slide7;
                       const activeRca = row.rca_code || row.driver_rca_code;
                       const rcaLabel =
-                        RCA_OPTIONS.find((o) => o.code === activeRca)?.label || activeRca || '-';
+                        rules.rcaOptions.find((o) => o.code === activeRca)?.label || activeRca || '-';
                       return (
                         <tr key={row.id} className="hover:bg-slate-50 align-top">
                           <td className="p-3">
@@ -837,7 +839,7 @@ export default function DriverPortalPage() {
                   const fb = formFeedback[row.id];
                   const rpVal = skema === 'SLIDE_12' ? row.rp_slide12 : row.rp_slide7;
                   const finalRcaLabel =
-                    RCA_OPTIONS.find((o) => o.code === row.rca_code)?.label || row.rca_code;
+                    rules.rcaOptions.find((o) => o.code === row.rca_code)?.label || row.rca_code;
 
                   return (
                     <div
@@ -938,7 +940,7 @@ export default function DriverPortalPage() {
                                 }
                                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"
                               >
-                                {RCA_OPTIONS.map((opt) => (
+                                {rules.rcaOptions.map((opt) => (
                                   <option key={opt.code} value={opt.code}>
                                     {opt.label} ({opt.fault ? 'Sanksi' : 'Bebas'}) — {opt.keterangan}
                                   </option>
@@ -1076,7 +1078,7 @@ export default function DriverPortalPage() {
                     <th className="p-3 text-center">Ontime</th>
                     <th className="p-3 text-center">OTD Adj.</th>
                     <th className="p-3 text-center">Driver Fault</th>
-                    <th className="p-3 text-right">Saldo Net (Slide 12)</th>
+                    <th className="p-3 text-right">Saldo Net ({rules.policy.skema_slide12_label})</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -1141,6 +1143,125 @@ export default function DriverPortalPage() {
                   })}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: ATURAN & TARIF */}
+        {activeTab === 'aturan' && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div>
+                <h2 className="text-base font-semibold">
+                  Tabel Tarif Reward &amp; Punishment per Shipment
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Periode cutoff tanggal {rules.policy.cutoff_start_day} s/d{' '}
+                  {rules.policy.cutoff_end_day} (pencairan maks. tgl {rules.policy.payout_day}).
+                </p>
+              </div>
+              <table className="w-full text-xs text-left border border-slate-200">
+                <thead className="bg-slate-100 text-slate-600 uppercase">
+                  <tr>
+                    <th className="p-2.5 border-b">Rentang Std. Waktu</th>
+                    <th className="p-2.5 border-b text-right">
+                      {rules.policy.skema_slide12_label}
+                    </th>
+                    <th className="p-2.5 border-b text-right">
+                      {rules.policy.skema_slide7_label}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {buildTariffDisplayRows(rules.tariffs).map((t) => (
+                    <tr key={t.key}>
+                      <td className="p-2.5 font-medium">{t.range}</td>
+                      <td className="p-2.5 text-right font-semibold text-emerald-700">
+                        &plusmn; {formatRupiah(t.slide12)}
+                      </td>
+                      <td className="p-2.5 text-right text-slate-600">
+                        &plusmn; {formatRupiah(t.slide7)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <div className="bg-slate-50 rounded-lg p-4 text-xs space-y-1.5 border border-slate-200">
+                <p className="font-semibold text-slate-800">
+                  Ketentuan Berlaku &amp; Eskalasi Sanksi:
+                </p>
+                <p>
+                  &bull; Pencairan Final:{' '}
+                  <strong>
+                    {rules.policy.zero_floor_enabled
+                      ? 'max(0, Saldo Net) (Zero-Floor Aktif)'
+                      : 'Sesuai Saldo Net (Tanpa Zero-Floor)'}
+                  </strong>
+                </p>
+                <p>
+                  &bull; <strong>Coaching / Pembinaan:</strong> Saldo &lt;{' '}
+                  {formatRupiah(rules.policy.coaching_saldo_lt)} atau Driver Fault &ge;{' '}
+                  {rules.policy.coaching_fault_gte} kali.
+                </p>
+                <p>
+                  &bull; <strong>SP1 / Teguran PIC Vendor:</strong> Saldo &le;{' '}
+                  {formatRupiah(rules.policy.sp1_saldo_lte)} atau Driver Fault &ge;{' '}
+                  {rules.policy.sp1_fault_gte} kali.
+                </p>
+                <p>
+                  &bull; <strong>SP2 / Eskalasi SLA Vendor:</strong> Saldo &le;{' '}
+                  {formatRupiah(rules.policy.sp2_saldo_lte)} atau Driver Fault &ge;{' '}
+                  {rules.policy.sp2_fault_gte} kali.
+                </p>
+                {rules.policy.policy_note && (
+                  <p className="pt-1 text-slate-700 border-t border-slate-200 mt-2">
+                    <strong>Catatan:</strong> {rules.policy.policy_note}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div>
+                <h2 className="text-base font-semibold">
+                  Daftar Kategori RCA ({rules.rcaOptions.length} Kategori)
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Hanya kategori bertanda <strong>YA (Driver)</strong> yang dikenakan pengurangan
+                  nilai (punishment).
+                </p>
+              </div>
+              <div className="overflow-y-auto max-h-96 border border-slate-200 rounded-lg">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-100 text-slate-600 uppercase sticky top-0">
+                    <tr>
+                      <th className="p-2.5">Kategori RCA</th>
+                      <th className="p-2.5">Sanksi</th>
+                      <th className="p-2.5">Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {rules.rcaOptions.map((r) => (
+                      <tr key={r.code}>
+                        <td className="p-2.5 font-semibold">{r.label}</td>
+                        <td className="p-2.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                              r.fault
+                                ? 'bg-red-100 text-red-700'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {r.fault ? 'YA (Driver)' : 'TIDAK'}
+                          </span>
+                        </td>
+                        <td className="p-2.5 text-slate-600">{r.keterangan}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}

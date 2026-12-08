@@ -6,18 +6,21 @@ import { UploadCloud, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react'
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import {
   calculateShipmentRP,
+  DEFAULT_RULES,
   formatIsoDate,
   getCutoffPeriod,
   normalizeRcaCode,
   parseExcelDate,
   resolveStdWaktuJam,
+  type DynamicRules,
 } from '@/lib/calculation';
 
 interface Props {
   onSuccess: () => void;
+  rules?: DynamicRules;
 }
 
-export default function ExcelUploader({ onSuccess }: Props) {
+export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Props) {
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [log, setLog] = useState<string>('');
@@ -176,7 +179,11 @@ export default function ExcelUploader({ onSuccess }: Props) {
           shipment_no: shipNo,
           spj: String(r['SPJ'] || '').trim(),
           tgl_shipment: formatIsoDate(tgl),
-          periode_cutoff: getCutoffPeriod(tgl),
+          periode_cutoff: getCutoffPeriod(
+            tgl,
+            rules.policy.cutoff_start_day,
+            rules.policy.cutoff_end_day
+          ),
           driver_id: dId,
           vendor_id: vId,
           nopol: String(r['Nopol'] || '').trim().toUpperCase(),
@@ -193,8 +200,8 @@ export default function ExcelUploader({ onSuccess }: Props) {
           rca_raw: rcaRaw,
           rca_code: rcaCode,
           verification_status: otifKirim === 'ONTIME' ? 'AUTO_OK' : 'PENDING',
-          rp_slide12: calculateShipmentRP(otifKirim, rcaCode, stdJam, 'SLIDE_12'),
-          rp_slide7: calculateShipmentRP(otifKirim, rcaCode, stdJam, 'SLIDE_7'),
+          rp_slide12: calculateShipmentRP(otifKirim, rcaCode, stdJam, 'SLIDE_12', rules),
+          rp_slide7: calculateShipmentRP(otifKirim, rcaCode, stdJam, 'SLIDE_7', rules),
         });
       }
 
@@ -236,8 +243,9 @@ export default function ExcelUploader({ onSuccess }: Props) {
         </h2>
         <p className="text-sm text-slate-500 mt-1">
           Unggah file <code className="bg-slate-100 px-1.5 py-0.5 rounded">OTIF_NON SEMEN_*.xlsx</code> (sheet{' '}
-          <strong>DATA</strong>). Sistem otomatis memetakan periode cutoff (tanggal 16 s/d 15),
-          menormalisasi 13 RCA resmi, memperbaiki Std. Waktu kosong/0 dengan rumus jarak, dan menghitung estimasi R&amp;P.
+          <strong>DATA</strong>). Sistem otomatis memetakan periode cutoff (tanggal{' '}
+          {rules.policy.cutoff_start_day} s/d {rules.policy.cutoff_end_day}),
+          menormalisasi {rules.rcaOptions.length} RCA aktif, memperbaiki Std. Waktu kosong/0 dengan rumus jarak, dan menghitung estimasi R&amp;P.
         </p>
       </div>
 

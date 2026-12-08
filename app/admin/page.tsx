@@ -35,13 +35,14 @@ import ExcelUploader from '@/components/ExcelUploader';
 import AccountManager from '@/components/AccountManager';
 import NotificationBell from '@/components/NotificationBell';
 import BroadcastModal from '@/components/BroadcastModal';
+import RulesManager from '@/components/RulesManager';
 import {
+  calculateFinalPayout,
   calculateShipmentRP,
   formatRupiah,
   getEscalationStatus,
-  RCA_OPTIONS,
-  TARIFF_TABLE,
 } from '@/lib/calculation';
+import { useOtifRules } from '@/lib/useOtifRules';
 
 type Tab = 'overview' | 'verifikasi' | 'leaderboard' | 'import' | 'akun' | 'aturan';
 
@@ -101,6 +102,7 @@ interface ParetoRow {
 
 export default function ControlTowerDashboard() {
   const { profile, signOut } = useAuth();
+  const { rules, policyTableReady, reloadRules } = useOtifRules();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [skema, setSkema] = useState<'SLIDE_12' | 'SLIDE_7'>('SLIDE_12');
   const [periodes, setPeriodes] = useState<string[]>([]);
@@ -235,7 +237,12 @@ export default function ControlTowerDashboard() {
     const totalTrueOtif = armadaScoped.reduce((a, b) => a + (b.total_true_otif || 0), 0);
     const totalDriverFault = armadaScoped.reduce((a, b) => a + b.driver_fault, 0);
     const totalPayout = armadaScoped.reduce(
-      (a, b) => a + (skema === 'SLIDE_12' ? b.payout_slide12 : b.payout_slide7),
+      (a, b) =>
+        a +
+        calculateFinalPayout(
+          skema === 'SLIDE_12' ? b.net_slide12 : b.net_slide7,
+          rules.policy
+        ),
       0
     );
     const negDrivers = armadaScoped.filter(
@@ -252,7 +259,7 @@ export default function ControlTowerDashboard() {
       negDrivers,
       totalDrivers: armadaScoped.length,
     };
-  }, [armadaScoped, skema]);
+  }, [armadaScoped, skema, rules.policy]);
 
   const vendorChartData = useMemo(() => {
     const map = new Map<string, { vendor: string; trip: number; ontime: number; fault: number }>();
@@ -323,8 +330,8 @@ export default function ControlTowerDashboard() {
     const newRca =
       draftRca[row.id] ?? row.rca_code ?? row.driver_rca_code ?? 'KENDALA_OPERASIONAL';
     const note = (draftNote[row.id] ?? row.verification_note ?? '').trim() || null;
-    const rp12 = calculateShipmentRP('LATE', newRca, row.std_waktu_jam, 'SLIDE_12');
-    const rp7 = calculateShipmentRP('LATE', newRca, row.std_waktu_jam, 'SLIDE_7');
+    const rp12 = calculateShipmentRP('LATE', newRca, row.std_waktu_jam, 'SLIDE_12', rules);
+    const rp7 = calculateShipmentRP('LATE', newRca, row.std_waktu_jam, 'SLIDE_7', rules);
     setSavingRowId(row.id);
     const { error } = await supabase
       .from('otif_shipments')
@@ -395,13 +402,13 @@ export default function ControlTowerDashboard() {
       'OTD Adjusted (%)',
       'In-Full (%)',
       'Saldo Net (Rp)',
-      'Pencairan Final Zero-Floor (Rp)',
+      'Pencairan Final (Rp)',
       'Status Eskalasi',
     ];
     const lines = filteredLeaderboard.map((r) => {
       const net = skema === 'SLIDE_12' ? r.net_slide12 : r.net_slide7;
-      const payout = skema === 'SLIDE_12' ? r.payout_slide12 : r.payout_slide7;
-      const esc = getEscalationStatus(net, r.driver_fault, r.tipe_armada).label;
+      const payout = calculateFinalPayout(net, rules.policy);
+      const esc = getEscalationStatus(net, r.driver_fault, r.tipe_armada, rules.policy).label;
       return [
         r.periode_cutoff,
         `"${r.nama_driver}"`,
@@ -489,8 +496,8 @@ export default function ControlTowerDashboard() {
               onChange={(e) => setSkema(e.target.value as 'SLIDE_12' | 'SLIDE_7')}
               className="bg-red-700 border border-red-600 rounded-lg px-3 py-1.5 font-medium text-white"
             >
-              <option value="SLIDE_12">Tarif Slide 12 (25k–100k)</option>
-              <option value="SLIDE_7">Simulasi Slide 7 (25k–150k)</option>
+              <option value="SLIDE_12">{rules.policy.skema_slide12_label}</option>
+              <option value="SLIDE_7">{rules.policy.skema_slide7_label}</option>
             </select>
 
             <button
@@ -609,20 +616,26 @@ export default function ControlTowerDashboard() {
                   {kpi.totalDriverFault.toLocaleString('id-ID')}
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Parkir Lama / Tinggal Unit / APK Tidak Geser
+                  {rules.rcaOptions
+                    .filter((r) => r.fault)
+                    .map((r) => r.label)
+                    .join(' / ') || 'Tidak ada RCA sanksi'}
                 </p>
               </div>
 
               <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
-                  <span>ESTIMASI PENCAIRAN (TGL 21)</span>
+                  <span>ESTIMASI PENCAIRAN (TGL {rules.policy.payout_day})</span>
                   <Wallet className="w-4 h-4 text-blue-600" />
                 </div>
                 <p className="text-2xl font-bold mt-2 text-blue-700">
                   {formatRupiah(kpi.totalPayout)}
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Skema {skema === 'SLIDE_12' ? 'Slide 12' : 'Slide 7'} (Zero-Floor)
+                  {skema === 'SLIDE_12'
+                    ? rules.policy.skema_slide12_label
+                    : rules.policy.skema_slide7_label}{' '}
+                  ({rules.policy.zero_floor_enabled ? 'Zero-Floor' : 'Tanpa Zero-Floor'})
                 </p>
               </div>
 
@@ -777,7 +790,7 @@ export default function ControlTowerDashboard() {
                     const noteVal = draftNote[row.id] ?? row.verification_note ?? '';
                     const isSaving = savingRowId === row.id;
                     const driverRcaLabel =
-                      RCA_OPTIONS.find((o) => o.code === row.driver_rca_code)?.label ??
+                      rules.rcaOptions.find((o) => o.code === row.driver_rca_code)?.label ??
                       row.driver_rca_code;
                     return (
                       <tr key={row.id} className="hover:bg-slate-50 align-top">
@@ -823,7 +836,7 @@ export default function ControlTowerDashboard() {
                             }
                             className="w-full border border-slate-300 rounded px-2 py-1 bg-white"
                           >
-                            {RCA_OPTIONS.map((opt) => (
+                            {rules.rcaOptions.map((opt) => (
                               <option key={opt.code} value={opt.code}>
                                 {opt.label} {opt.fault ? '(Sanksi)' : '(Bebas)'}
                               </option>
@@ -918,7 +931,10 @@ export default function ControlTowerDashboard() {
                   Leaderboard Kinerja &amp; Rekap Pencairan Driver (Tim MD)
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Menampilkan {filteredLeaderboard.length} driver dengan mekanisme Zero-Floor dan eskalasi pembinaan.
+                  Menampilkan {filteredLeaderboard.length} driver{' '}
+                  {rules.policy.zero_floor_enabled
+                    ? 'dengan mekanisme Zero-Floor dan eskalasi pembinaan.'
+                    : 'tanpa Zero-Floor dengan eskalasi pembinaan.'}
                 </p>
               </div>
               <button
@@ -926,7 +942,7 @@ export default function ControlTowerDashboard() {
                 disabled={filteredLeaderboard.length === 0}
                 className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-xs font-medium px-4 py-2 rounded-lg"
               >
-                <Download className="w-4 h-4" /> Export CSV Siap Bayar (Tgl 21)
+                <Download className="w-4 h-4" /> Export CSV Siap Bayar (Tgl {rules.policy.payout_day})
               </button>
             </div>
 
@@ -992,8 +1008,13 @@ export default function ControlTowerDashboard() {
                 <tbody className="divide-y divide-slate-200">
                   {filteredLeaderboard.slice(0, 150).map((r, idx) => {
                     const net = skema === 'SLIDE_12' ? r.net_slide12 : r.net_slide7;
-                    const payout = skema === 'SLIDE_12' ? r.payout_slide12 : r.payout_slide7;
-                    const esc = getEscalationStatus(net, r.driver_fault, r.tipe_armada);
+                    const payout = calculateFinalPayout(net, rules.policy);
+                    const esc = getEscalationStatus(
+                      net,
+                      r.driver_fault,
+                      r.tipe_armada,
+                      rules.policy
+                    );
                     return (
                       <tr key={`${r.driver_id}_${r.vendor_id}`} className="hover:bg-slate-50">
                         <td className="p-3 font-semibold text-slate-400">{idx + 1}</td>
@@ -1050,6 +1071,7 @@ export default function ControlTowerDashboard() {
         {/* TAB 4: IMPORT EXCEL */}
         {activeTab === 'import' && (
           <ExcelUploader
+            rules={rules}
             onSuccess={async () => {
               await loadPeriods();
               setActiveTab('overview');
@@ -1060,88 +1082,17 @@ export default function ControlTowerDashboard() {
         {/* TAB 5: KELOLA AKUN */}
         {activeTab === 'akun' && <AccountManager />}
 
-        {/* TAB 5: ATURAN & TARIF */}
+        {/* TAB 6: ATURAN & TARIF */}
         {activeTab === 'aturan' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
-              <div>
-                <h2 className="text-base font-semibold">Tabel Tarif Reward &amp; Punishment per Shipment</h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Periode cutoff tanggal 16 s/d 15 bulan berikutnya (pencairan maks. tgl 21). Rumus standar waktu:{' '}
-                  <code>(KM/20) + (KM/100 &times; 2)</code>.
-                </p>
-              </div>
-              <table className="w-full text-xs text-left border border-slate-200">
-                <thead className="bg-slate-100 text-slate-600 uppercase">
-                  <tr>
-                    <th className="p-2.5 border-b">Rentang Std. Waktu</th>
-                    <th className="p-2.5 border-b text-right">Slide 12 (Default)</th>
-                    <th className="p-2.5 border-b text-right">Slide 7 (Simulasi)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {TARIFF_TABLE.map((t) => (
-                    <tr key={t.range}>
-                      <td className="p-2.5 font-medium">{t.range}</td>
-                      <td className="p-2.5 text-right font-semibold text-emerald-700">
-                        &plusmn; {formatRupiah(t.slide12)}
-                      </td>
-                      <td className="p-2.5 text-right text-slate-600">
-                        &plusmn; {formatRupiah(t.slide7)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <div className="bg-slate-50 rounded-lg p-4 text-xs space-y-1.5 border border-slate-200">
-                <p className="font-semibold text-slate-800">Aturan Zero-Floor &amp; Eskalasi Sanksi:</p>
-                <p>&bull; Pencairan Final = <strong>max(0, Saldo Net)</strong> — saldo minus tidak memotong upah pokok.</p>
-                <p>&bull; <strong>Coaching / Pembinaan:</strong> Saldo &lt; Rp 0 atau Driver Fault &ge; 3 kali.</p>
-                <p>&bull; <strong>SP1 / Teguran PIC Vendor:</strong> Saldo &le; -Rp 100.000 atau Driver Fault &ge; 5 kali.</p>
-                <p>&bull; <strong>SP2 / Eskalasi SLA Vendor:</strong> Saldo &le; -Rp 200.000 atau Driver Fault &ge; 7 kali.</p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
-              <div>
-                <h2 className="text-base font-semibold">Master 13 Kategori RCA Resmi PT SILOG</h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Hanya 3 kategori kesalahan driver yang dikenakan pengurangan nilai (punishment).
-                </p>
-              </div>
-              <div className="overflow-y-auto max-h-96 border border-slate-200 rounded-lg">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-100 text-slate-600 uppercase sticky top-0">
-                    <tr>
-                      <th className="p-2.5">Kategori RCA</th>
-                      <th className="p-2.5">Sanksi</th>
-                      <th className="p-2.5">Keterangan</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {RCA_OPTIONS.map((r) => (
-                      <tr key={r.code}>
-                        <td className="p-2.5 font-semibold">{r.label}</td>
-                        <td className="p-2.5">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                              r.fault
-                                ? 'bg-red-100 text-red-700'
-                                : 'bg-slate-100 text-slate-600'
-                            }`}
-                          >
-                            {r.fault ? 'YA (Driver)' : 'TIDAK'}
-                          </span>
-                        </td>
-                        <td className="p-2.5 text-slate-600">{r.keterangan}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
+          <RulesManager
+            rules={rules}
+            policyTableReady={policyTableReady}
+            selectedPeriode={selectedPeriode}
+            onSaved={async () => {
+              await reloadRules();
+              if (selectedPeriode) await loadDashboardData(selectedPeriode);
+            }}
+          />
         )}
       </main>
 

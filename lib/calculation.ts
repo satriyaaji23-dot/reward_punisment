@@ -11,6 +11,49 @@ export interface RcaOption {
   keterangan: string;
 }
 
+export interface TariffTier {
+  id?: number;
+  skema: 'SLIDE_12' | 'SLIDE_7';
+  min_hari: number;
+  max_hari: number | null;
+  nominal: number;
+}
+
+export interface TariffRowDisplay {
+  key: string;
+  min_hari: number;
+  max_hari: number | null;
+  range: string;
+  slide12: number;
+  slide7: number;
+  slide12Id?: number;
+  slide7Id?: number;
+}
+
+export interface PolicySettings {
+  id: number;
+  skema_slide12_label: string;
+  skema_slide7_label: string;
+  cutoff_start_day: number;
+  cutoff_end_day: number;
+  payout_day: number;
+  zero_floor_enabled: boolean;
+  coaching_saldo_lt: number;
+  coaching_fault_gte: number;
+  sp1_saldo_lte: number;
+  sp1_fault_gte: number;
+  sp2_saldo_lte: number;
+  sp2_fault_gte: number;
+  policy_note: string | null;
+  updated_at?: string;
+}
+
+export interface DynamicRules {
+  tariffs: TariffTier[];
+  rcaOptions: RcaOption[];
+  policy: PolicySettings;
+}
+
 export const RCA_OPTIONS: RcaOption[] = [
   { code: 'PARKIR_LAMA', label: 'PARKIR LAMA', fault: true, keterangan: 'Driver parkir lama tanpa konfirmasi' },
   { code: 'DRIVER_MENINGGAL_UNIT', label: 'DRIVER MENINGGAL UNIT', fault: true, keterangan: 'Evakuasi driver meninggalkan unit / resign' },
@@ -35,6 +78,85 @@ export const TARIFF_TABLE = [
   { range: '> 4 - 5 Hari (96 - 120 jam)', slide12: 80000, slide7: 100000 },
   { range: '> 5 Hari (> 120 jam)', slide12: 100000, slide7: 150000 },
 ];
+
+export const DEFAULT_TARIFF_TIERS: TariffTier[] = [
+  { skema: 'SLIDE_12', min_hari: 0, max_hari: 1, nominal: 25000 },
+  { skema: 'SLIDE_12', min_hari: 1, max_hari: 2, nominal: 35000 },
+  { skema: 'SLIDE_12', min_hari: 2, max_hari: 3, nominal: 50000 },
+  { skema: 'SLIDE_12', min_hari: 3, max_hari: 4, nominal: 75000 },
+  { skema: 'SLIDE_12', min_hari: 4, max_hari: 5, nominal: 80000 },
+  { skema: 'SLIDE_12', min_hari: 5, max_hari: null, nominal: 100000 },
+  { skema: 'SLIDE_7', min_hari: 0, max_hari: 1, nominal: 25000 },
+  { skema: 'SLIDE_7', min_hari: 1, max_hari: 2, nominal: 45000 },
+  { skema: 'SLIDE_7', min_hari: 2, max_hari: 3, nominal: 65000 },
+  { skema: 'SLIDE_7', min_hari: 3, max_hari: 4, nominal: 85000 },
+  { skema: 'SLIDE_7', min_hari: 4, max_hari: 5, nominal: 100000 },
+  { skema: 'SLIDE_7', min_hari: 5, max_hari: null, nominal: 150000 },
+];
+
+export const DEFAULT_POLICY_SETTINGS: PolicySettings = {
+  id: 1,
+  skema_slide12_label: 'Tarif Slide 12',
+  skema_slide7_label: 'Simulasi Slide 7',
+  cutoff_start_day: 16,
+  cutoff_end_day: 15,
+  payout_day: 21,
+  zero_floor_enabled: true,
+  coaching_saldo_lt: 0,
+  coaching_fault_gte: 3,
+  sp1_saldo_lte: -100000,
+  sp1_fault_gte: 5,
+  sp2_saldo_lte: -200000,
+  sp2_fault_gte: 7,
+  policy_note: null,
+};
+
+export const DEFAULT_RULES: DynamicRules = {
+  tariffs: DEFAULT_TARIFF_TIERS,
+  rcaOptions: RCA_OPTIONS,
+  policy: DEFAULT_POLICY_SETTINGS,
+};
+
+export function formatTierRange(minHari: number, maxHari: number | null): string {
+  const minJam = Math.round(minHari * 24);
+  if (maxHari === null) {
+    return `> ${minHari} Hari (> ${minJam} jam)`;
+  }
+  const maxJam = Math.round(maxHari * 24);
+  if (minHari === 0) {
+    return `0 - ${maxHari} Hari (<= ${maxJam} jam)`;
+  }
+  return `> ${minHari} - ${maxHari} Hari (${minJam} - ${maxJam} jam)`;
+}
+
+export function buildTariffDisplayRows(tariffs: TariffTier[]): TariffRowDisplay[] {
+  const source = tariffs.length > 0 ? tariffs : DEFAULT_TARIFF_TIERS;
+  const map = new Map<string, TariffRowDisplay>();
+
+  for (const t of source) {
+    const min = Number(t.min_hari);
+    const max = t.max_hari === null || t.max_hari === undefined ? null : Number(t.max_hari);
+    const key = `${min}__${max === null ? 'INF' : max}`;
+    const curr = map.get(key) || {
+      key,
+      min_hari: min,
+      max_hari: max,
+      range: formatTierRange(min, max),
+      slide12: 0,
+      slide7: 0,
+    };
+    if (t.skema === 'SLIDE_12') {
+      curr.slide12 = Number(t.nominal) || 0;
+      curr.slide12Id = t.id;
+    } else if (t.skema === 'SLIDE_7') {
+      curr.slide7 = Number(t.nominal) || 0;
+      curr.slide7Id = t.id;
+    }
+    map.set(key, curr);
+  }
+
+  return Array.from(map.values()).sort((a, b) => a.min_hari - b.min_hari);
+}
 
 export function normalizeRcaCode(raw: string | null | undefined): string | null {
   if (!raw) return null;
@@ -79,16 +201,29 @@ export function formatIsoDate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-export function getCutoffPeriod(d: Date): string {
+export function getCutoffPeriod(
+  d: Date,
+  cutoffStartDay = 16,
+  cutoffEndDay = 15
+): string {
+  if (cutoffStartDay <= cutoffEndDay) {
+    const y = d.getFullYear();
+    const m = d.getMonth();
+    const maxDay = new Date(y, m + 1, 0).getDate();
+    const start = new Date(y, m, Math.min(cutoffStartDay, maxDay));
+    const end = new Date(y, m, Math.min(cutoffEndDay, maxDay));
+    return `${formatIsoDate(start)}_${formatIsoDate(end)}`;
+  }
+
   const day = d.getDate();
   let start: Date;
   let end: Date;
-  if (day >= 16) {
-    start = new Date(d.getFullYear(), d.getMonth(), 16);
-    end = new Date(d.getFullYear(), d.getMonth() + 1, 15);
+  if (day >= cutoffStartDay) {
+    start = new Date(d.getFullYear(), d.getMonth(), cutoffStartDay);
+    end = new Date(d.getFullYear(), d.getMonth() + 1, cutoffEndDay);
   } else {
-    start = new Date(d.getFullYear(), d.getMonth() - 1, 16);
-    end = new Date(d.getFullYear(), d.getMonth(), 15);
+    start = new Date(d.getFullYear(), d.getMonth() - 1, cutoffStartDay);
+    end = new Date(d.getFullYear(), d.getMonth(), cutoffEndDay);
   }
   return `${formatIsoDate(start)}_${formatIsoDate(end)}`;
 }
@@ -109,56 +244,64 @@ export function resolveStdWaktuJam(
   return { jam: 0, isFallback: true };
 }
 
-export function getTariff(stdJam: number, skema: 'SLIDE_12' | 'SLIDE_7'): number {
+export function getTariff(
+  stdJam: number,
+  skema: 'SLIDE_12' | 'SLIDE_7',
+  tariffs?: TariffTier[]
+): number {
   if (stdJam <= 0) return 0;
   const hari = stdJam / 24;
-  if (skema === 'SLIDE_12') {
-    if (hari <= 1) return 25000;
-    if (hari <= 2) return 35000;
-    if (hari <= 3) return 50000;
-    if (hari <= 4) return 75000;
-    if (hari <= 5) return 80000;
-    return 100000;
-  } else {
-    if (hari <= 1) return 25000;
-    if (hari <= 2) return 45000;
-    if (hari <= 3) return 65000;
-    if (hari <= 4) return 85000;
-    if (hari <= 5) return 100000;
-    return 150000;
-  }
+  const source = tariffs && tariffs.length > 0 ? tariffs : DEFAULT_TARIFF_TIERS;
+  const tiers = source
+    .filter((t) => t.skema === skema)
+    .slice()
+    .sort((a, b) => Number(a.min_hari) - Number(b.min_hari));
+
+  const match = tiers.find((t) => {
+    const min = Number(t.min_hari);
+    const max = t.max_hari === null || t.max_hari === undefined ? null : Number(t.max_hari);
+    return hari > min && (max === null || hari <= max);
+  });
+
+  return Number(match?.nominal || 0);
 }
 
 export function calculateShipmentRP(
   otifKirim: 'ONTIME' | 'LATE',
   rcaCode: string | null,
   stdJam: number,
-  skema: 'SLIDE_12' | 'SLIDE_7'
+  skema: 'SLIDE_12' | 'SLIDE_7',
+  rules?: Partial<Pick<DynamicRules, 'tariffs' | 'rcaOptions'>>
 ): number {
-  const nominal = getTariff(stdJam, skema);
+  const nominal = getTariff(stdJam, skema, rules?.tariffs);
   if (otifKirim === 'ONTIME') return nominal;
-  if (otifKirim === 'LATE' && rcaCode && PUNISHMENT_RCAS.has(rcaCode)) return -nominal;
+  const punishmentSet =
+    rules?.rcaOptions && rules.rcaOptions.length > 0
+      ? new Set(rules.rcaOptions.filter((r) => r.fault).map((r) => r.code))
+      : PUNISHMENT_RCAS;
+  if (otifKirim === 'LATE' && rcaCode && punishmentSet.has(rcaCode)) return -nominal;
   return 0;
 }
 
 export function getEscalationStatus(
   netAmount: number,
   driverFault: number,
-  tipeArmada: string
+  tipeArmada: string,
+  policy: PolicySettings = DEFAULT_POLICY_SETTINGS
 ) {
-  if (netAmount <= -200000 || driverFault >= 7) {
+  if (netAmount <= policy.sp2_saldo_lte || driverFault >= policy.sp2_fault_gte) {
     return {
       label: tipeArmada === 'INTERNAL' ? 'SP2 / Evaluasi HRD' : 'Eskalasi SLA Vendor',
       color: 'bg-red-100 text-red-800 border-red-300',
     };
   }
-  if (netAmount <= -100000 || driverFault >= 5) {
+  if (netAmount <= policy.sp1_saldo_lte || driverFault >= policy.sp1_fault_gte) {
     return {
       label: tipeArmada === 'INTERNAL' ? 'SP1 Tertulis' : 'Teguran PIC Vendor',
       color: 'bg-orange-100 text-orange-800 border-orange-300',
     };
   }
-  if (netAmount < 0 || driverFault >= 3) {
+  if (netAmount < policy.coaching_saldo_lt || driverFault >= policy.coaching_fault_gte) {
     return {
       label: 'Coaching / Pembinaan',
       color: 'bg-amber-100 text-amber-800 border-amber-300',
@@ -168,6 +311,13 @@ export function getEscalationStatus(
     label: 'Aman / Layak Reward',
     color: 'bg-emerald-100 text-emerald-800 border-emerald-300',
   };
+}
+
+export function calculateFinalPayout(
+  netAmount: number,
+  policy: PolicySettings = DEFAULT_POLICY_SETTINGS
+): number {
+  return policy.zero_floor_enabled ? Math.max(0, netAmount) : netAmount;
 }
 
 export function formatRupiah(num: number): string {
