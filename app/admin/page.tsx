@@ -104,7 +104,6 @@ export default function ControlTowerDashboard() {
   const { profile, signOut } = useAuth();
   const { rules, policyTableReady, reloadRules } = useOtifRules();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
-  const [skema, setSkema] = useState<'SLIDE_12' | 'SLIDE_7'>('SLIDE_12');
   const [periodes, setPeriodes] = useState<string[]>([]);
   const [selectedPeriode, setSelectedPeriode] = useState<string>('');
   const [filterArmada, setFilterArmada] = useState<'ALL' | 'INTERNAL' | 'MITRA'>('ALL');
@@ -216,14 +215,14 @@ export default function ControlTowerDashboard() {
         );
       })
       .sort((a, b) => {
-        const netA = skema === 'SLIDE_12' ? a.net_slide12 : a.net_slide7;
-        const netB = skema === 'SLIDE_12' ? b.net_slide12 : b.net_slide7;
+        const netA = a.net_slide7;
+        const netB = b.net_slide7;
         if (sortBy === 'net_desc') return netB - netA;
         if (sortBy === 'net_asc') return netA - netB;
         if (sortBy === 'otd_adj') return Number(b.otd_adjusted_pct) - Number(a.otd_adjusted_pct);
         return b.driver_fault - a.driver_fault;
       });
-  }, [leaderboard, filterArmada, minTrip, searchDriver, sortBy, skema]);
+  }, [leaderboard, filterArmada, minTrip, searchDriver, sortBy]);
 
   const armadaScoped = useMemo(
     () => leaderboard.filter((r) => filterArmada === 'ALL' || r.tipe_armada === filterArmada),
@@ -237,17 +236,10 @@ export default function ControlTowerDashboard() {
     const totalTrueOtif = armadaScoped.reduce((a, b) => a + (b.total_true_otif || 0), 0);
     const totalDriverFault = armadaScoped.reduce((a, b) => a + b.driver_fault, 0);
     const totalPayout = armadaScoped.reduce(
-      (a, b) =>
-        a +
-        calculateFinalPayout(
-          skema === 'SLIDE_12' ? b.net_slide12 : b.net_slide7,
-          rules.policy
-        ),
+      (a, b) => a + calculateFinalPayout(b.net_slide7, rules.policy),
       0
     );
-    const negDrivers = armadaScoped.filter(
-      (b) => (skema === 'SLIDE_12' ? b.net_slide12 : b.net_slide7) < 0
-    ).length;
+    const negDrivers = armadaScoped.filter((b) => b.net_slide7 < 0).length;
 
     return {
       totalTrip,
@@ -259,7 +251,7 @@ export default function ControlTowerDashboard() {
       negDrivers,
       totalDrivers: armadaScoped.length,
     };
-  }, [armadaScoped, skema, rules.policy]);
+  }, [armadaScoped, rules.policy]);
 
   const vendorChartData = useMemo(() => {
     const map = new Map<string, { vendor: string; trip: number; ontime: number; fault: number }>();
@@ -330,8 +322,7 @@ export default function ControlTowerDashboard() {
     const newRca =
       draftRca[row.id] ?? row.rca_code ?? row.driver_rca_code ?? 'KENDALA_OPERASIONAL';
     const note = (draftNote[row.id] ?? row.verification_note ?? '').trim() || null;
-    const rp12 = calculateShipmentRP('LATE', newRca, row.std_waktu_jam, 'SLIDE_12', rules);
-    const rp7 = calculateShipmentRP('LATE', newRca, row.std_waktu_jam, 'SLIDE_7', rules);
+    const rp = calculateShipmentRP('LATE', newRca, row.std_waktu_jam, 'SLIDE_7', rules);
     setSavingRowId(row.id);
     const { error } = await supabase
       .from('otif_shipments')
@@ -341,8 +332,8 @@ export default function ControlTowerDashboard() {
         verification_note: note,
         verified_at: new Date().toISOString(),
         verified_by: profile.id,
-        rp_slide12: rp12,
-        rp_slide7: rp7,
+        rp_slide12: rp,
+        rp_slide7: rp,
       })
       .eq('id', row.id);
     setSavingRowId(null);
@@ -406,7 +397,7 @@ export default function ControlTowerDashboard() {
       'Status Eskalasi',
     ];
     const lines = filteredLeaderboard.map((r) => {
-      const net = skema === 'SLIDE_12' ? r.net_slide12 : r.net_slide7;
+      const net = r.net_slide7;
       const payout = calculateFinalPayout(net, rules.policy);
       const esc = getEscalationStatus(net, r.driver_fault, r.tipe_armada, rules.policy).label;
       return [
@@ -432,7 +423,7 @@ export default function ControlTowerDashboard() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Rekap_RP_SILOG_${selectedPeriode}_${skema}.csv`;
+    a.download = `Rekap_RP_SILOG_${selectedPeriode}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -489,15 +480,6 @@ export default function ControlTowerDashboard() {
               <option value="ALL">Semua Armada</option>
               <option value="INTERNAL">Internal PT SILOG</option>
               <option value="MITRA">Vendor / Mitra</option>
-            </select>
-
-            <select
-              value={skema}
-              onChange={(e) => setSkema(e.target.value as 'SLIDE_12' | 'SLIDE_7')}
-              className="bg-red-700 border border-red-600 rounded-lg px-3 py-1.5 font-medium text-white"
-            >
-              <option value="SLIDE_12">{rules.policy.skema_slide12_label}</option>
-              <option value="SLIDE_7">{rules.policy.skema_slide7_label}</option>
             </select>
 
             <button
@@ -632,10 +614,9 @@ export default function ControlTowerDashboard() {
                   {formatRupiah(kpi.totalPayout)}
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  {skema === 'SLIDE_12'
-                    ? rules.policy.skema_slide12_label
-                    : rules.policy.skema_slide7_label}{' '}
-                  ({rules.policy.zero_floor_enabled ? 'Zero-Floor' : 'Tanpa Zero-Floor'})
+                  {rules.policy.zero_floor_enabled
+                    ? 'Mekanisme Zero-Floor Aktif'
+                    : 'Tanpa Zero-Floor'}
                 </p>
               </div>
 
@@ -781,7 +762,7 @@ export default function ControlTowerDashboard() {
                     </tr>
                   )}
                   {filteredQueue.map((row) => {
-                    const rpVal = skema === 'SLIDE_12' ? row.rp_slide12 : row.rp_slide7;
+                    const rpVal = row.rp_slide7;
                     const selectedRca =
                       draftRca[row.id] ??
                       row.rca_code ??
@@ -1007,7 +988,7 @@ export default function ControlTowerDashboard() {
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {filteredLeaderboard.slice(0, 150).map((r, idx) => {
-                    const net = skema === 'SLIDE_12' ? r.net_slide12 : r.net_slide7;
+                    const net = r.net_slide7;
                     const payout = calculateFinalPayout(net, rules.policy);
                     const esc = getEscalationStatus(
                       net,

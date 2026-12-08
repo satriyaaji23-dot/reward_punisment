@@ -103,7 +103,6 @@ export default function DriverPortalPage() {
   const driverId = profile.driver_id;
 
   const [activeTab, setActiveTab] = useState<DriverTab>('ringkasan');
-  const [skema, setSkema] = useState<'SLIDE_12' | 'SLIDE_7'>('SLIDE_12');
   const [driverInfo, setDriverInfo] = useState<DriverInfo | null>(null);
   const [periodes, setPeriodes] = useState<string[]>([]);
   const [selectedPeriode, setSelectedPeriode] = useState<string>('');
@@ -424,11 +423,7 @@ export default function DriverPortalPage() {
     );
   }
 
-  const netSaldo = summary
-    ? skema === 'SLIDE_12'
-      ? summary.net_slide12
-      : summary.net_slide7
-    : 0;
+  const netSaldo = summary ? summary.net_slide7 : 0;
   const payout = calculateFinalPayout(netSaldo, rules.policy);
   const escalation = getEscalationStatus(
     netSaldo,
@@ -483,15 +478,6 @@ export default function DriverPortalPage() {
                   Cutoff: {p.replace('_', ' s/d ')}
                 </option>
               ))}
-            </select>
-
-            <select
-              value={skema}
-              onChange={(e) => setSkema(e.target.value as 'SLIDE_12' | 'SLIDE_7')}
-              className="bg-red-700 border border-red-600 rounded-lg px-3 py-1.5 font-medium text-white"
-            >
-              <option value="SLIDE_12">{rules.policy.skema_slide12_label}</option>
-              <option value="SLIDE_7">{rules.policy.skema_slide7_label}</option>
             </select>
 
             <NotificationBell
@@ -699,7 +685,7 @@ export default function DriverPortalPage() {
                       </tr>
                     )}
                     {filteredTrips.map((row) => {
-                      const rpVal = skema === 'SLIDE_12' ? row.rp_slide12 : row.rp_slide7;
+                      const rpVal = row.rp_slide7;
                       const activeRca = row.rca_code || row.driver_rca_code;
                       const rcaLabel =
                         rules.rcaOptions.find((o) => o.code === activeRca)?.label || activeRca || '-';
@@ -837,7 +823,7 @@ export default function DriverPortalPage() {
                   const isRejected = row.verification_status === 'REJECTED';
                   const isSubmitting = submittingId === row.id;
                   const fb = formFeedback[row.id];
-                  const rpVal = skema === 'SLIDE_12' ? row.rp_slide12 : row.rp_slide7;
+                  const rpVal = row.rp_slide7;
                   const finalRcaLabel =
                     rules.rcaOptions.find((o) => o.code === row.rca_code)?.label || row.rca_code;
 
@@ -1078,7 +1064,7 @@ export default function DriverPortalPage() {
                     <th className="p-3 text-center">Ontime</th>
                     <th className="p-3 text-center">OTD Adj.</th>
                     <th className="p-3 text-center">Driver Fault</th>
-                    <th className="p-3 text-right">Saldo Net ({rules.policy.skema_slide12_label})</th>
+                    <th className="p-3 text-right">Saldo Net</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -1164,12 +1150,7 @@ export default function DriverPortalPage() {
                 <thead className="bg-slate-100 text-slate-600 uppercase">
                   <tr>
                     <th className="p-2.5 border-b">Rentang Std. Waktu</th>
-                    <th className="p-2.5 border-b text-right">
-                      {rules.policy.skema_slide12_label}
-                    </th>
-                    <th className="p-2.5 border-b text-right">
-                      {rules.policy.skema_slide7_label}
-                    </th>
+                    <th className="p-2.5 border-b text-right">Nominal Tarif</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -1177,9 +1158,6 @@ export default function DriverPortalPage() {
                     <tr key={t.key}>
                       <td className="p-2.5 font-medium">{t.range}</td>
                       <td className="p-2.5 text-right font-semibold text-emerald-700">
-                        &plusmn; {formatRupiah(t.slide12)}
-                      </td>
-                      <td className="p-2.5 text-right text-slate-600">
                         &plusmn; {formatRupiah(t.slide7)}
                       </td>
                     </tr>

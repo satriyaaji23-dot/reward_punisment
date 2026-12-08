@@ -36,8 +36,7 @@ interface EditableTierRow {
   localKey: string;
   min_hari: string;
   max_hari: string;
-  slide12: string;
-  slide7: string;
+  nominal: string;
   slide12Id?: number;
   slide7Id?: number;
 }
@@ -47,8 +46,7 @@ function toEditableTiers(rules: DynamicRules): EditableTierRow[] {
     localKey: `${row.key}_${idx}`,
     min_hari: String(row.min_hari),
     max_hari: row.max_hari === null ? '' : String(row.max_hari),
-    slide12: String(row.slide12),
-    slide7: String(row.slide7),
+    nominal: String(row.slide7),
     slide12Id: row.slide12Id,
     slide7Id: row.slide7Id,
   }));
@@ -115,8 +113,7 @@ export default function RulesManager({
         localKey: `new_${Date.now()}_${prev.length}`,
         min_hari: String(nextMin),
         max_hari: '',
-        slide12: '100000',
-        slide7: '150000',
+        nominal: '150000',
       },
     ]);
   }
@@ -132,8 +129,7 @@ export default function RulesManager({
         localKey: `def_${idx}_${Date.now()}`,
         min_hari: String(d.min_hari),
         max_hari: d.max_hari === null ? '' : String(d.max_hari),
-        slide12: String(d.slide12),
-        slide7: String(d.slide7),
+        nominal: String(d.slide7),
         // Pertahankan ID lama sesuai urutan jika tersedia agar tidak membuat duplikat
         slide12Id: tiers[idx]?.slide12Id,
         slide7Id: tiers[idx]?.slide7Id,
@@ -153,8 +149,7 @@ export default function RulesManager({
       ...row,
       minNum: Number(row.min_hari),
       maxNum: row.max_hari.trim() === '' ? null : Number(row.max_hari),
-      nom12: Number(row.slide12),
-      nom7: Number(row.slide7),
+      nomNum: Number(row.nominal),
     }));
 
     for (const r of parsed) {
@@ -169,12 +164,7 @@ export default function RulesManager({
         });
         return;
       }
-      if (
-        Number.isNaN(r.nom12) ||
-        r.nom12 < 0 ||
-        Number.isNaN(r.nom7) ||
-        r.nom7 < 0
-      ) {
+      if (Number.isNaN(r.nomNum) || r.nomNum < 0) {
         setTariffMsg({ type: 'err', text: 'Nominal tarif tidak boleh negatif.' });
         return;
       }
@@ -200,31 +190,12 @@ export default function RulesManager({
       const keptIds = new Set<number>();
 
       for (const r of sorted) {
-        const payload12 = {
-          skema: 'SLIDE_12',
-          min_hari: r.minNum,
-          max_hari: r.maxNum,
-          nominal: Math.round(r.nom12),
-        };
-        if (r.slide12Id) {
-          keptIds.add(r.slide12Id);
-          const { error } = await supabase
-            .from('otif_tariff_configs')
-            .update(payload12)
-            .eq('id', r.slide12Id);
-          if (error) throw new Error(error.message);
-        } else {
-          const { error } = await supabase
-            .from('otif_tariff_configs')
-            .insert(payload12);
-          if (error) throw new Error(error.message);
-        }
-
+        const nom = Math.round(r.nomNum);
         const payload7 = {
           skema: 'SLIDE_7',
           min_hari: r.minNum,
           max_hari: r.maxNum,
-          nominal: Math.round(r.nom7),
+          nominal: nom,
         };
         if (r.slide7Id) {
           keptIds.add(r.slide7Id);
@@ -237,6 +208,26 @@ export default function RulesManager({
           const { error } = await supabase
             .from('otif_tariff_configs')
             .insert(payload7);
+          if (error) throw new Error(error.message);
+        }
+
+        const payload12 = {
+          skema: 'SLIDE_12',
+          min_hari: r.minNum,
+          max_hari: r.maxNum,
+          nominal: nom,
+        };
+        if (r.slide12Id) {
+          keptIds.add(r.slide12Id);
+          const { error } = await supabase
+            .from('otif_tariff_configs')
+            .update(payload12)
+            .eq('id', r.slide12Id);
+          if (error) throw new Error(error.message);
+        } else {
+          const { error } = await supabase
+            .from('otif_tariff_configs')
+            .insert(payload12);
           if (error) throw new Error(error.message);
         }
       }
@@ -306,10 +297,6 @@ export default function RulesManager({
     e.preventDefault();
     setPolicyMsg(null);
 
-    if (!policy.skema_slide12_label.trim() || !policy.skema_slide7_label.trim()) {
-      setPolicyMsg({ type: 'err', text: 'Nama kedua skema tarif wajib diisi.' });
-      return;
-    }
     if (
       policy.cutoff_start_day < 1 ||
       policy.cutoff_start_day > 28 ||
@@ -353,8 +340,8 @@ export default function RulesManager({
     const { error } = await supabase.from('otif_policy_settings').upsert(
       {
         id: 1,
-        skema_slide12_label: policy.skema_slide12_label.trim(),
-        skema_slide7_label: policy.skema_slide7_label.trim(),
+        skema_slide12_label: policy.skema_slide12_label.trim() || 'Tarif Berlaku',
+        skema_slide7_label: policy.skema_slide7_label.trim() || 'Tarif Berlaku',
         cutoff_start_day: Number(policy.cutoff_start_day),
         cutoff_end_day: Number(policy.cutoff_end_day),
         payout_day: Number(policy.payout_day),
@@ -554,8 +541,7 @@ export default function RulesManager({
                   <th className="p-2.5">Min. Hari</th>
                   <th className="p-2.5">Max. Hari</th>
                   <th className="p-2.5">Label Rentang</th>
-                  <th className="p-2.5 text-right">{policy.skema_slide12_label} (Rp)</th>
-                  <th className="p-2.5 text-right">{policy.skema_slide7_label} (Rp)</th>
+                  <th className="p-2.5 text-right">Nominal Tarif (Rp)</th>
                   <th className="p-2.5 text-center">Hapus</th>
                 </tr>
               </thead>
@@ -608,29 +594,14 @@ export default function RulesManager({
                           type="number"
                           step="1000"
                           min={0}
-                          value={row.slide12}
+                          value={row.nominal}
                           onChange={(e) => {
                             const val = e.target.value;
                             setTiers((prev) =>
-                              prev.map((t, i) => (i === idx ? { ...t, slide12: val } : t))
+                              prev.map((t, i) => (i === idx ? { ...t, nominal: val } : t))
                             );
                           }}
-                          className="w-24 px-2 py-1 border border-slate-300 rounded text-xs text-right font-semibold text-emerald-700"
-                        />
-                      </td>
-                      <td className="p-2 text-right">
-                        <input
-                          type="number"
-                          step="1000"
-                          min={0}
-                          value={row.slide7}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setTiers((prev) =>
-                              prev.map((t, i) => (i === idx ? { ...t, slide7: val } : t))
-                            );
-                          }}
-                          className="w-24 px-2 py-1 border border-slate-300 rounded text-xs text-right text-slate-700"
+                          className="w-28 px-2 py-1 border border-slate-300 rounded text-xs text-right font-semibold text-emerald-700"
                         />
                       </td>
                       <td className="p-2 text-center">
@@ -744,35 +715,6 @@ export default function RulesManager({
             >
               <RotateCcw className="w-3.5 h-3.5" /> Default
             </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div>
-              <label className="block font-semibold text-slate-600 mb-1">
-                Label Skema Utama (Slide 12)
-              </label>
-              <input
-                type="text"
-                value={policy.skema_slide12_label}
-                onChange={(e) =>
-                  setPolicy((p) => ({ ...p, skema_slide12_label: e.target.value }))
-                }
-                className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-600 mb-1">
-                Label Skema Simulasi (Slide 7)
-              </label>
-              <input
-                type="text"
-                value={policy.skema_slide7_label}
-                onChange={(e) =>
-                  setPolicy((p) => ({ ...p, skema_slide7_label: e.target.value }))
-                }
-                className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
-              />
-            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3 text-xs">

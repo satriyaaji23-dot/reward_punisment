@@ -175,6 +175,8 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
         if (otifKirim === 'ONTIME' && rcaRaw) anomalyOntimeRca++;
         const rcaCode = otifKirim === 'LATE' ? normalizeRcaCode(rcaRaw) : null;
 
+        const rp = calculateShipmentRP(otifKirim, rcaCode, stdJam, 'SLIDE_7', rules);
+
         shipmentMap.set(shipNo, {
           shipment_no: shipNo,
           spj: String(r['SPJ'] || '').trim(),
@@ -200,8 +202,8 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
           rca_raw: rcaRaw,
           rca_code: rcaCode,
           verification_status: otifKirim === 'ONTIME' ? 'AUTO_OK' : 'PENDING',
-          rp_slide12: calculateShipmentRP(otifKirim, rcaCode, stdJam, 'SLIDE_12', rules),
-          rp_slide7: calculateShipmentRP(otifKirim, rcaCode, stdJam, 'SLIDE_7', rules),
+          rp_slide12: rp,
+          rp_slide7: rp,
         });
       }
 

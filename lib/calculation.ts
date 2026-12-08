@@ -72,20 +72,20 @@ export const RCA_OPTIONS: RcaOption[] = [
 
 export const TARIFF_TABLE = [
   { range: '0 - 1 Hari (<= 24 jam)', slide12: 25000, slide7: 25000 },
-  { range: '> 1 - 2 Hari (24 - 48 jam)', slide12: 35000, slide7: 45000 },
-  { range: '> 2 - 3 Hari (48 - 72 jam)', slide12: 50000, slide7: 65000 },
-  { range: '> 3 - 4 Hari (72 - 96 jam)', slide12: 75000, slide7: 85000 },
-  { range: '> 4 - 5 Hari (96 - 120 jam)', slide12: 80000, slide7: 100000 },
-  { range: '> 5 Hari (> 120 jam)', slide12: 100000, slide7: 150000 },
+  { range: '> 1 - 2 Hari (24 - 48 jam)', slide12: 45000, slide7: 45000 },
+  { range: '> 2 - 3 Hari (48 - 72 jam)', slide12: 65000, slide7: 65000 },
+  { range: '> 3 - 4 Hari (72 - 96 jam)', slide12: 85000, slide7: 85000 },
+  { range: '> 4 - 5 Hari (96 - 120 jam)', slide12: 100000, slide7: 100000 },
+  { range: '> 5 Hari (> 120 jam)', slide12: 150000, slide7: 150000 },
 ];
 
 export const DEFAULT_TARIFF_TIERS: TariffTier[] = [
   { skema: 'SLIDE_12', min_hari: 0, max_hari: 1, nominal: 25000 },
-  { skema: 'SLIDE_12', min_hari: 1, max_hari: 2, nominal: 35000 },
-  { skema: 'SLIDE_12', min_hari: 2, max_hari: 3, nominal: 50000 },
-  { skema: 'SLIDE_12', min_hari: 3, max_hari: 4, nominal: 75000 },
-  { skema: 'SLIDE_12', min_hari: 4, max_hari: 5, nominal: 80000 },
-  { skema: 'SLIDE_12', min_hari: 5, max_hari: null, nominal: 100000 },
+  { skema: 'SLIDE_12', min_hari: 1, max_hari: 2, nominal: 45000 },
+  { skema: 'SLIDE_12', min_hari: 2, max_hari: 3, nominal: 65000 },
+  { skema: 'SLIDE_12', min_hari: 3, max_hari: 4, nominal: 85000 },
+  { skema: 'SLIDE_12', min_hari: 4, max_hari: 5, nominal: 100000 },
+  { skema: 'SLIDE_12', min_hari: 5, max_hari: null, nominal: 150000 },
   { skema: 'SLIDE_7', min_hari: 0, max_hari: 1, nominal: 25000 },
   { skema: 'SLIDE_7', min_hari: 1, max_hari: 2, nominal: 45000 },
   { skema: 'SLIDE_7', min_hari: 2, max_hari: 3, nominal: 65000 },
@@ -96,8 +96,8 @@ export const DEFAULT_TARIFF_TIERS: TariffTier[] = [
 
 export const DEFAULT_POLICY_SETTINGS: PolicySettings = {
   id: 1,
-  skema_slide12_label: 'Tarif Slide 12',
-  skema_slide7_label: 'Simulasi Slide 7',
+  skema_slide12_label: 'Tarif Berlaku',
+  skema_slide7_label: 'Tarif Berlaku',
   cutoff_start_day: 16,
   cutoff_end_day: 15,
   payout_day: 21,
@@ -246,7 +246,7 @@ export function resolveStdWaktuJam(
 
 export function getTariff(
   stdJam: number,
-  skema: 'SLIDE_12' | 'SLIDE_7',
+  skema: 'SLIDE_12' | 'SLIDE_7' = 'SLIDE_7',
   tariffs?: TariffTier[]
 ): number {
   if (stdJam <= 0) return 0;
@@ -270,7 +270,7 @@ export function calculateShipmentRP(
   otifKirim: 'ONTIME' | 'LATE',
   rcaCode: string | null,
   stdJam: number,
-  skema: 'SLIDE_12' | 'SLIDE_7',
+  skema: 'SLIDE_12' | 'SLIDE_7' = 'SLIDE_7',
   rules?: Partial<Pick<DynamicRules, 'tariffs' | 'rcaOptions'>>
 ): number {
   const nominal = getTariff(stdJam, skema, rules?.tariffs);
