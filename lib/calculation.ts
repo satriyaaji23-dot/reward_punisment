@@ -201,31 +201,25 @@ export function formatIsoDate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-export function getCutoffPeriod(
-  d: Date,
-  cutoffStartDay = 16,
-  cutoffEndDay = 15
-): string {
-  if (cutoffStartDay <= cutoffEndDay) {
-    const y = d.getFullYear();
-    const m = d.getMonth();
-    const maxDay = new Date(y, m + 1, 0).getDate();
-    const start = new Date(y, m, Math.min(cutoffStartDay, maxDay));
-    const end = new Date(y, m, Math.min(cutoffEndDay, maxDay));
-    return `${formatIsoDate(start)}_${formatIsoDate(end)}`;
-  }
+export function getMonthPeriod(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
 
-  const day = d.getDate();
-  let start: Date;
-  let end: Date;
-  if (day >= cutoffStartDay) {
-    start = new Date(d.getFullYear(), d.getMonth(), cutoffStartDay);
-    end = new Date(d.getFullYear(), d.getMonth() + 1, cutoffEndDay);
-  } else {
-    start = new Date(d.getFullYear(), d.getMonth() - 1, cutoffStartDay);
-    end = new Date(d.getFullYear(), d.getMonth(), cutoffEndDay);
+export function getCutoffPeriod(d: Date): string {
+  return getMonthPeriod(d);
+}
+
+export function formatPeriodLabel(periode: string): string {
+  if (/^\d{4}-\d{2}$/.test(periode)) {
+    const [y, m] = periode.split('-').map(Number);
+    return new Intl.DateTimeFormat('id-ID', {
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(y, m - 1, 1));
   }
-  return `${formatIsoDate(start)}_${formatIsoDate(end)}`;
+  return periode.replace('_', ' s/d ');
 }
 
 // Rumus standar waktu muat: ((KM/20) + (KM/100 * 2))

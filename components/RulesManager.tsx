@@ -19,6 +19,7 @@ import {
   buildTariffDisplayRows,
   DEFAULT_POLICY_SETTINGS,
   DEFAULT_TARIFF_TIERS,
+  formatPeriodLabel,
   formatTierRange,
   type DynamicRules,
   type PolicySettings,
@@ -261,8 +262,8 @@ export default function RulesManager({
 
   async function handleRecalculate(scopePeriode: string | null) {
     const label = scopePeriode
-      ? `periode ${scopePeriode.replace('_', ' s/d ')}`
-      : 'SEMUA periode';
+      ? `bulan ${formatPeriodLabel(scopePeriode)}`
+      : 'SEMUA bulan';
     if (
       !window.confirm(
         `Hitung ulang nominal Reward & Punishment untuk ${label} berdasarkan tabel tarif dan master RCA aktif?`
@@ -297,15 +298,6 @@ export default function RulesManager({
     e.preventDefault();
     setPolicyMsg(null);
 
-    if (
-      policy.cutoff_start_day < 1 ||
-      policy.cutoff_start_day > 28 ||
-      policy.cutoff_end_day < 1 ||
-      policy.cutoff_end_day > 28
-    ) {
-      setPolicyMsg({ type: 'err', text: 'Tanggal cutoff harus antara 1 sampai 28.' });
-      return;
-    }
     if (policy.payout_day < 1 || policy.payout_day > 31) {
       setPolicyMsg({ type: 'err', text: 'Tanggal pencairan harus antara 1 sampai 31.' });
       return;
@@ -342,8 +334,8 @@ export default function RulesManager({
         id: 1,
         skema_slide12_label: policy.skema_slide12_label.trim() || 'Tarif Berlaku',
         skema_slide7_label: policy.skema_slide7_label.trim() || 'Tarif Berlaku',
-        cutoff_start_day: Number(policy.cutoff_start_day),
-        cutoff_end_day: Number(policy.cutoff_end_day),
+        cutoff_start_day: 1,
+        cutoff_end_day: 28,
         payout_day: Number(policy.payout_day),
         zero_floor_enabled: Boolean(policy.zero_floor_enabled),
         coaching_saldo_lt: Math.round(Number(policy.coaching_saldo_lt)),
@@ -674,7 +666,7 @@ export default function RulesManager({
                 className="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 disabled:bg-slate-300 text-white text-xs font-medium px-3 py-1.5 rounded-lg"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${recalculating ? 'animate-spin' : ''}`} />
-                Hitung Ulang Periode Aktif
+                Hitung Ulang Bulan Aktif
               </button>
               <button
                 type="button"
@@ -683,7 +675,7 @@ export default function RulesManager({
                 className="inline-flex items-center gap-1.5 border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-50 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${recalculating ? 'animate-spin' : ''}`} />
-                Hitung Ulang Semua Periode
+                Hitung Ulang Semua Bulan
               </button>
             </div>
           </div>
@@ -698,7 +690,7 @@ export default function RulesManager({
             <div>
               <h2 className="text-base font-semibold text-slate-800 flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-red-600" />
-                Ketentuan Berlaku (Cutoff, Zero-Floor &amp; Eskalasi)
+                Ketentuan Berlaku (Periode Bulanan, Pembayaran &amp; Eskalasi)
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Perubahan langsung tercermin di halaman Admin &amp; Portal Driver secara
@@ -717,40 +709,10 @@ export default function RulesManager({
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-center">
             <div>
               <label className="block font-semibold text-slate-600 mb-1">
-                Tgl Mulai Cutoff
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={28}
-                value={policy.cutoff_start_day}
-                onChange={(e) =>
-                  setPolicy((p) => ({ ...p, cutoff_start_day: Number(e.target.value) }))
-                }
-                className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-600 mb-1">
-                Tgl Akhir Cutoff
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={28}
-                value={policy.cutoff_end_day}
-                onChange={(e) =>
-                  setPolicy((p) => ({ ...p, cutoff_end_day: Number(e.target.value) }))
-                }
-                className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-600 mb-1">
-                Tgl Pencairan
+                Tanggal Pembayaran (Tgl)
               </label>
               <input
                 type="number"
@@ -762,6 +724,10 @@ export default function RulesManager({
                 }
                 className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
               />
+            </div>
+            <div className="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-[11px] text-slate-600">
+              Rekap dihitung <strong>per bulan kalender</strong> (tgl 1 s/d akhir bulan) dan
+              dibayarkan setiap <strong>tanggal {policy.payout_day} bulan berikutnya</strong>.
             </div>
           </div>
 
@@ -886,7 +852,7 @@ export default function RulesManager({
               rows={2}
               value={policy.policy_note || ''}
               onChange={(e) => setPolicy((p) => ({ ...p, policy_note: e.target.value }))}
-              placeholder="mis. Berlaku mulai cutoff 16 Nov 2026 sesuai Memo Internal CT No. ..."
+              placeholder="mis. Berlaku mulai November 2026 sesuai Memo Internal CT No. ..."
               className="w-full px-3 py-1.5 border border-slate-300 rounded-lg"
             />
           </div>

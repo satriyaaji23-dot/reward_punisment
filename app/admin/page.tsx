@@ -39,6 +39,7 @@ import RulesManager from '@/components/RulesManager';
 import {
   calculateFinalPayout,
   calculateShipmentRP,
+  formatPeriodLabel,
   formatRupiah,
   getEscalationStatus,
 } from '@/lib/calculation';
@@ -127,11 +128,24 @@ export default function ControlTowerDashboard() {
 
   const loadPeriods = useCallback(async () => {
     if (!isSupabaseConfigured) return;
-    const { data } = await supabase
-      .from('otif_v_driver_leaderboard')
-      .select('periode_cutoff')
-      .order('periode_cutoff', { ascending: false });
-    const unique = Array.from(new Set((data || []).map((d) => d.periode_cutoff)));
+    let unique: string[] = [];
+    const { data: rpcData, error: rpcErr } = await supabase.rpc('otif_list_periods');
+    if (!rpcErr && Array.isArray(rpcData)) {
+      unique = Array.from(
+        new Set(
+          (rpcData as { periode_cutoff: string }[])
+            .map((d) => d.periode_cutoff)
+            .filter(Boolean)
+        )
+      );
+    } else {
+      const { data } = await supabase
+        .from('otif_v_driver_leaderboard')
+        .select('periode_cutoff')
+        .order('periode_cutoff', { ascending: false })
+        .limit(5000);
+      unique = Array.from(new Set((data || []).map((d) => d.periode_cutoff)));
+    }
     setPeriodes(unique);
     if (unique.length > 0) {
       setSelectedPeriode((prev) => (prev && unique.includes(prev) ? prev : unique[0]));
@@ -381,7 +395,7 @@ export default function ControlTowerDashboard() {
 
   function exportPayrollCsv() {
     const header = [
-      'Periode',
+      'Bulan',
       'Nama Driver',
       'Vendor',
       'Tipe Armada',
@@ -401,7 +415,7 @@ export default function ControlTowerDashboard() {
       const payout = calculateFinalPayout(net, rules.policy);
       const esc = getEscalationStatus(net, r.driver_fault, r.tipe_armada, rules.policy).label;
       return [
-        r.periode_cutoff,
+        `"${formatPeriodLabel(r.periode_cutoff)}"`,
         `"${r.nama_driver}"`,
         `"${r.nama_vendor}"`,
         r.tipe_armada,
@@ -464,10 +478,10 @@ export default function ControlTowerDashboard() {
               onChange={(e) => setSelectedPeriode(e.target.value)}
               className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
             >
-              {periodes.length === 0 && <option value="">Belum ada periode</option>}
+              {periodes.length === 0 && <option value="">Belum ada bulan</option>}
               {periodes.map((p) => (
                 <option key={p} value={p}>
-                  Cutoff: {p.replace('_', ' s/d ')}
+                  Bulan: {formatPeriodLabel(p)}
                 </option>
               ))}
             </select>
@@ -569,7 +583,7 @@ export default function ControlTowerDashboard() {
 
         {loading && (
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <RefreshCw className="w-4 h-4 animate-spin" /> Memuat data periode...
+            <RefreshCw className="w-4 h-4 animate-spin" /> Memuat data bulan...
           </div>
         )}
 

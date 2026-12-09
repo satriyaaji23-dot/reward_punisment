@@ -25,6 +25,7 @@ import NotificationBell from '@/components/NotificationBell';
 import {
   buildTariffDisplayRows,
   calculateFinalPayout,
+  formatPeriodLabel,
   formatRupiah,
   getEscalationStatus,
 } from '@/lib/calculation';
@@ -136,24 +137,37 @@ export default function DriverPortalPage() {
     let cancelled = false;
 
     async function init() {
-      const [{ data: drv }, { data: shipPeriods }] = await Promise.all([
+      const [{ data: drv }, { data: rpcPeriods }] = await Promise.all([
         supabase
           .from('otif_drivers')
           .select('id, nama_driver, nopol_terakhir, vendor:otif_vendors(nama_vendor, tipe_armada)')
           .eq('id', driverId)
           .maybeSingle(),
-        supabase
-          .from('otif_shipments')
-          .select('periode_cutoff')
-          .eq('driver_id', driverId)
-          .order('periode_cutoff', { ascending: false }),
+        supabase.rpc('otif_list_periods'),
       ]);
       if (cancelled) return;
       setDriverInfo((drv as unknown as DriverInfo) || null);
 
-      let unique = Array.from(
-        new Set((shipPeriods || []).map((r) => r.periode_cutoff).filter(Boolean))
-      );
+      let unique: string[] = [];
+      if (!rpcPeriods.error && Array.isArray(rpcPeriods.data)) {
+        unique = Array.from(
+          new Set(
+            (rpcPeriods.data as { periode_cutoff: string }[])
+              .map((r) => r.periode_cutoff)
+              .filter(Boolean)
+          )
+        );
+      } else {
+        const { data: shipPeriods } = await supabase
+          .from('otif_shipments')
+          .select('periode_cutoff')
+          .eq('driver_id', driverId)
+          .order('periode_cutoff', { ascending: false });
+        if (cancelled) return;
+        unique = Array.from(
+          new Set((shipPeriods || []).map((r) => r.periode_cutoff).filter(Boolean))
+        );
+      }
       if (unique.length === 0) {
         const { data: lbPeriods } = await supabase
           .from('otif_v_leaderboard_ringkas')
@@ -472,10 +486,10 @@ export default function DriverPortalPage() {
               onChange={(e) => setSelectedPeriode(e.target.value)}
               className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
             >
-              {periodes.length === 0 && <option value="">Belum ada periode</option>}
+              {periodes.length === 0 && <option value="">Belum ada bulan</option>}
               {periodes.map((p) => (
                 <option key={p} value={p}>
-                  Cutoff: {p.replace('_', ' s/d ')}
+                  Bulan: {formatPeriodLabel(p)}
                 </option>
               ))}
             </select>
@@ -538,7 +552,7 @@ export default function DriverPortalPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {loading && (
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <RefreshCw className="w-4 h-4 animate-spin" /> Memuat data periode...
+            <RefreshCw className="w-4 h-4 animate-spin" /> Memuat data bulan...
           </div>
         )}
 
@@ -614,7 +628,7 @@ export default function DriverPortalPage() {
                     <Trophy className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-300">Peringkat Anda Periode Ini</p>
+                    <p className="text-xs text-slate-300">Peringkat Anda Bulan Ini</p>
                     <p className="text-sm sm:text-base font-bold">
                       Peringkat #{myRank.rank} dari {myRank.total} driver
                     </p>
@@ -635,7 +649,7 @@ export default function DriverPortalPage() {
                 <div>
                   <h2 className="text-base font-semibold">Riwayat Trip Anda</h2>
                   <p className="text-xs text-slate-500">
-                    Menampilkan {filteredTrips.length} dari {trips.length} shipment pada periode ini.
+                    Menampilkan {filteredTrips.length} dari {trips.length} shipment pada bulan ini.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -807,7 +821,7 @@ export default function DriverPortalPage() {
 
             {lateTrips.length === 0 ? (
               <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-                Tidak ada shipment LATE pada periode ini. Pertahankan performa Anda!
+                Tidak ada shipment LATE pada bulan ini. Pertahankan performa Anda!
               </div>
             ) : (
               <div className="space-y-4">
@@ -1027,7 +1041,7 @@ export default function DriverPortalPage() {
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold">Peringkat Driver Periode Ini</h2>
+                <h2 className="text-base font-semibold">Peringkat Driver Bulan Ini</h2>
                 <p className="text-xs text-slate-500">
                   Menampilkan {filteredLeaderboard.length} driver berdasarkan performa OTIF.
                 </p>
@@ -1071,7 +1085,7 @@ export default function DriverPortalPage() {
                   {filteredLeaderboard.length === 0 && (
                     <tr>
                       <td colSpan={7} className="p-6 text-center text-slate-400">
-                        Belum ada data peringkat untuk periode ini.
+                        Belum ada data peringkat untuk bulan ini.
                       </td>
                     </tr>
                   )}
@@ -1142,8 +1156,8 @@ export default function DriverPortalPage() {
                   Tabel Tarif Reward &amp; Punishment per Shipment
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
-                  Periode cutoff tanggal {rules.policy.cutoff_start_day} s/d{' '}
-                  {rules.policy.cutoff_end_day} (pencairan maks. tgl {rules.policy.payout_day}).
+                  Rekap dihitung per bulan kalender (tanggal 1 s/d akhir bulan), dengan pembayaran
+                  setiap tanggal {rules.policy.payout_day} bulan berikutnya.
                 </p>
               </div>
               <table className="w-full text-xs text-left border border-slate-200">

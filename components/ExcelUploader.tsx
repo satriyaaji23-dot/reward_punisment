@@ -181,11 +181,7 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
           shipment_no: shipNo,
           spj: String(r['SPJ'] || '').trim(),
           tgl_shipment: formatIsoDate(tgl),
-          periode_cutoff: getCutoffPeriod(
-            tgl,
-            rules.policy.cutoff_start_day,
-            rules.policy.cutoff_end_day
-          ),
+          periode_cutoff: getCutoffPeriod(tgl),
           driver_id: dId,
           vendor_id: vId,
           nopol: String(r['Nopol'] || '').trim().toUpperCase(),
@@ -245,8 +241,8 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
         </h2>
         <p className="text-sm text-slate-500 mt-1">
           Unggah file <code className="bg-slate-100 px-1.5 py-0.5 rounded">OTIF_NON SEMEN_*.xlsx</code> (sheet{' '}
-          <strong>DATA</strong>). Sistem otomatis memetakan periode cutoff (tanggal{' '}
-          {rules.policy.cutoff_start_day} s/d {rules.policy.cutoff_end_day}),
+          <strong>DATA</strong>). Sistem otomatis mengelompokkan data per bulan kalender
+          (pembayaran tanggal {rules.policy.payout_day} bulan berikutnya),
           menormalisasi {rules.rcaOptions.length} RCA aktif, memperbaiki Std. Waktu kosong/0 dengan rumus jarak, dan menghitung estimasi R&amp;P.
         </p>
       </div>
