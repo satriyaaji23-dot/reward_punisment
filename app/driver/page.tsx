@@ -25,6 +25,7 @@ import NotificationBell from '@/components/NotificationBell';
 import {
   buildTariffDisplayRows,
   calculateFinalPayout,
+  formatDateTimeId,
   formatPeriodLabel,
   formatRupiah,
   getEscalationStatus,
@@ -65,6 +66,9 @@ interface DriverShipmentRow {
   shipment_no: string;
   spj: string | null;
   tgl_shipment: string;
+  tgl_sangu_spj: string | null;
+  rencana_tiba: string | null;
+  tgl_tiba: string | null;
   nopol: string | null;
   plant: string | null;
   shipto: string | null;
@@ -205,7 +209,7 @@ export default function DriverPortalPage() {
         supabase
           .from('otif_shipments')
           .select(
-            'id, shipment_no, spj, tgl_shipment, nopol, plant, shipto, standar_jarak_km, std_waktu_jam, real_perjalanan_jam, otif_kirim, otif_klaim, rca_code, driver_rca_code, driver_note, driver_submitted_at, verification_status, verification_note, verified_at, bukti_url, rp_slide12, rp_slide7'
+            'id, shipment_no, spj, tgl_shipment, tgl_sangu_spj, rencana_tiba, tgl_tiba, nopol, plant, shipto, standar_jarak_km, std_waktu_jam, real_perjalanan_jam, otif_kirim, otif_klaim, rca_code, driver_rca_code, driver_note, driver_submitted_at, verification_status, verification_note, verified_at, bukti_url, rp_slide12, rp_slide7'
           )
           .eq('periode_cutoff', periode)
           .eq('driver_id', driverId)
@@ -682,7 +686,10 @@ export default function DriverPortalPage() {
                     <tr>
                       <th className="p-3">Shipment / Tgl</th>
                       <th className="p-3">Rute</th>
-                      <th className="p-3">Std vs Real</th>
+                      <th className="p-3">Std. Waktu</th>
+                      <th className="p-3">Tgl Sangu / SPJ</th>
+                      <th className="p-3">Rencana Tiba</th>
+                      <th className="p-3">Tgl Tiba</th>
                       <th className="p-3">OTIF</th>
                       <th className="p-3">RCA &amp; Verifikasi</th>
                       <th className="p-3">Catatan Admin</th>
@@ -693,7 +700,7 @@ export default function DriverPortalPage() {
                   <tbody className="divide-y divide-slate-200">
                     {filteredTrips.length === 0 && (
                       <tr>
-                        <td colSpan={8} className="p-6 text-center text-slate-400">
+                        <td colSpan={11} className="p-6 text-center text-slate-400">
                           Tidak ada trip yang sesuai filter.
                         </td>
                       </tr>
@@ -716,16 +723,33 @@ export default function DriverPortalPage() {
                             <div className="text-slate-500">&rarr; {row.shipto || '-'}</div>
                           </td>
                           <td className="p-3 whitespace-nowrap">
-                            {row.std_waktu_jam}j vs{' '}
-                            <span
-                              className={
+                            <div className="font-semibold text-slate-800">{row.std_waktu_jam} jam</div>
+                            <div
+                              className={`text-[11px] ${
                                 row.otif_kirim === 'LATE'
-                                  ? 'text-red-600 font-semibold'
-                                  : 'text-emerald-700 font-semibold'
-                              }
+                                  ? 'text-red-600 font-medium'
+                                  : 'text-emerald-700 font-medium'
+                              }`}
                             >
-                              {row.real_perjalanan_jam}j
-                            </span>
+                              Real: {row.real_perjalanan_jam} jam
+                            </div>
+                          </td>
+                          <td className="p-3 whitespace-nowrap text-slate-700">
+                            {formatDateTimeId(row.tgl_sangu_spj)}
+                          </td>
+                          <td className="p-3 whitespace-nowrap text-slate-700">
+                            {formatDateTimeId(row.rencana_tiba)}
+                          </td>
+                          <td
+                            className={`p-3 whitespace-nowrap font-medium ${
+                              !row.tgl_tiba
+                                ? 'text-slate-400'
+                                : row.otif_kirim === 'LATE'
+                                  ? 'text-red-600'
+                                  : 'text-emerald-700'
+                            }`}
+                          >
+                            {formatDateTimeId(row.tgl_tiba)}
                           </td>
                           <td className="p-3">
                             <span
@@ -881,10 +905,34 @@ export default function DriverPortalPage() {
                             {row.tgl_shipment} &bull; {row.nopol || '-'} &bull; {row.plant || '-'} &rarr;{' '}
                             {row.shipto || '-'}
                           </p>
-                          <p className="text-xs text-slate-600 mt-0.5">
-                            Std: <strong>{row.std_waktu_jam}j</strong> vs Real:{' '}
-                            <strong className="text-red-600">{row.real_perjalanan_jam}j</strong>
-                          </p>
+                          <div className="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                            <div>
+                              <span className="text-slate-500 block">Std. Waktu</span>
+                              <strong className="text-slate-800">{row.std_waktu_jam} jam</strong>
+                            </div>
+                            <div>
+                              <span className="text-slate-500 block">Real Perjalanan</span>
+                              <strong className="text-red-600">{row.real_perjalanan_jam} jam</strong>
+                            </div>
+                            <div>
+                              <span className="text-slate-500 block">Tgl Sangu / SPJ</span>
+                              <strong className="text-slate-800">
+                                {formatDateTimeId(row.tgl_sangu_spj)}
+                              </strong>
+                            </div>
+                            <div>
+                              <span className="text-slate-500 block">Rencana Tiba</span>
+                              <strong className="text-slate-800">
+                                {formatDateTimeId(row.rencana_tiba)}
+                              </strong>
+                            </div>
+                            <div>
+                              <span className="text-slate-500 block">Tgl Tiba</span>
+                              <strong className="text-red-600">
+                                {formatDateTimeId(row.tgl_tiba)}
+                              </strong>
+                            </div>
+                          </div>
                         </div>
 
                         <div className="text-right">

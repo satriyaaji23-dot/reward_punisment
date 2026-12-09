@@ -39,6 +39,7 @@ import RulesManager from '@/components/RulesManager';
 import {
   calculateFinalPayout,
   calculateShipmentRP,
+  formatDateTimeId,
   formatPeriodLabel,
   formatRupiah,
   getEscalationStatus,
@@ -73,6 +74,9 @@ interface LateShipmentRow {
   id: string;
   shipment_no: string;
   tgl_shipment: string;
+  tgl_sangu_spj: string | null;
+  rencana_tiba: string | null;
+  tgl_tiba: string | null;
   nopol: string;
   plant: string;
   shipto: string;
@@ -164,7 +168,7 @@ export default function ControlTowerDashboard() {
       supabase
         .from('otif_shipments')
         .select(
-          'id, shipment_no, tgl_shipment, nopol, plant, shipto, std_waktu_jam, is_std_fallback, real_perjalanan_jam, rca_code, driver_rca_code, driver_note, driver_submitted_at, verification_status, verification_note, verified_at, bukti_url, rp_slide12, rp_slide7, drivers:otif_drivers(nama_driver), vendors:otif_vendors(nama_vendor, tipe_armada)'
+          'id, shipment_no, tgl_shipment, tgl_sangu_spj, rencana_tiba, tgl_tiba, nopol, plant, shipto, std_waktu_jam, is_std_fallback, real_perjalanan_jam, rca_code, driver_rca_code, driver_note, driver_submitted_at, verification_status, verification_note, verified_at, bukti_url, rp_slide12, rp_slide7, drivers:otif_drivers(nama_driver), vendors:otif_vendors(nama_vendor, tipe_armada)'
         )
         .eq('periode_cutoff', periode)
         .eq('otif_kirim', 'LATE')
@@ -761,7 +765,8 @@ export default function ControlTowerDashboard() {
                   <tr>
                     <th className="p-3">Shipment / Tgl</th>
                     <th className="p-3">Driver &amp; Armada</th>
-                    <th className="p-3">Std vs Real (Jam)</th>
+                    <th className="p-3">Std. Waktu</th>
+                    <th className="p-3">Jadwal (Sangu / Rencana / Tiba)</th>
                     <th className="p-3">Ajuan Driver &amp; RCA Final</th>
                     <th className="p-3">Bukti GPS/Foto</th>
                     <th className="p-3 text-right">Dampak R&amp;P &amp; Aksi</th>
@@ -770,7 +775,7 @@ export default function ControlTowerDashboard() {
                 <tbody className="divide-y divide-slate-200">
                   {filteredQueue.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="p-6 text-center text-slate-400">
+                      <td colSpan={7} className="p-6 text-center text-slate-400">
                         Tidak ada shipment LATE yang sesuai filter.
                       </td>
                     </tr>
@@ -802,16 +807,36 @@ export default function ControlTowerDashboard() {
                           <div className="font-medium">{row.drivers?.nama_driver}</div>
                           <div className="text-slate-500">{row.vendors?.nama_vendor}</div>
                         </td>
-                        <td className="p-3">
-                          <div>
-                            {row.std_waktu_jam}j vs{' '}
-                            <span className="text-red-600 font-semibold">{row.real_perjalanan_jam}j</span>
+                        <td className="p-3 whitespace-nowrap">
+                          <div className="font-semibold text-slate-800">{row.std_waktu_jam} jam</div>
+                          <div className="text-[11px] text-red-600 font-semibold">
+                            Real: {row.real_perjalanan_jam} jam
                           </div>
                           {row.is_std_fallback && (
-                            <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                            <span className="inline-block mt-0.5 text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
                               Auto-Fallback KM
                             </span>
                           )}
+                        </td>
+                        <td className="p-3 whitespace-nowrap text-[11px] space-y-0.5">
+                          <div>
+                            <span className="text-slate-500">Sangu/SPJ:</span>{' '}
+                            <span className="font-medium text-slate-700">
+                              {formatDateTimeId(row.tgl_sangu_spj)}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-slate-500">Rencana:</span>{' '}
+                            <span className="font-medium text-slate-700">
+                              {formatDateTimeId(row.rencana_tiba)}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-slate-500">Tiba:</span>{' '}
+                            <span className="font-semibold text-red-600">
+                              {formatDateTimeId(row.tgl_tiba)}
+                            </span>
+                          </div>
                         </td>
                         <td className="p-3 space-y-1.5 min-w-[230px]">
                           {row.driver_submitted_at && (

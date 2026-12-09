@@ -11,9 +11,28 @@ import {
   getCutoffPeriod,
   normalizeRcaCode,
   parseExcelDate,
+  parseExcelDateTime,
   resolveStdWaktuJam,
   type DynamicRules,
 } from '@/lib/calculation';
+
+function normalizeHeader(key: string): string {
+  return key
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function pickExcelValue(
+  row: Record<string, unknown>,
+  matcher: (norm: string) => boolean
+): unknown {
+  for (const [k, v] of Object.entries(row)) {
+    if (v === null || v === undefined || v === '') continue;
+    if (matcher(normalizeHeader(k))) return v;
+  }
+  return undefined;
+}
 
 interface Props {
   onSuccess: () => void;
@@ -136,10 +155,43 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
 
       setProgress(45);
 
+      // Ambil status verifikasi / ajuan driver eksisting agar tidak tertimpa saat impor ulang
+      const preservedMap = new Map<
+        string,
+        {
+          rca_code: string | null;
+          verification_status: string;
+          rp_slide12: number;
+          rp_slide7: number;
+        }
+      >();
+      let pFrom = 0;
+      while (true) {
+        const { data: pPage } = await supabase
+          .from('otif_shipments')
+          .select('shipment_no, rca_code, verification_status, rp_slide12, rp_slide7')
+          .or('verification_status.in.(VERIFIED,REJECTED),driver_submitted_at.not.is.null')
+          .range(pFrom, pFrom + pageSize - 1);
+        if (!pPage || pPage.length === 0) break;
+        for (const item of pPage) {
+          preservedMap.set(item.shipment_no, {
+            rca_code: item.rca_code,
+            verification_status: item.verification_status,
+            rp_slide12: item.rp_slide12,
+            rp_slide7: item.rp_slide7,
+          });
+        }
+        if (pPage.length < pageSize) break;
+        pFrom += pageSize;
+      }
+
       // 3. Transformasi & Deduplikasi Shipment
       const shipmentMap = new Map<string, Record<string, unknown>>();
       let fallbackCount = 0;
       let anomalyOntimeRca = 0;
+      let sanguCount = 0;
+      let rencanaCount = 0;
+      let tibaCount = 0;
 
       for (const r of rows) {
         const shipNo = String(r['Shipment'] || '').trim();
@@ -175,12 +227,86 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
         if (otifKirim === 'ONTIME' && rcaRaw) anomalyOntimeRca++;
         const rcaCode = otifKirim === 'LATE' ? normalizeRcaCode(rcaRaw) : null;
 
+        const rawSangu = pickExcelValue(
+          r,
+          (k) =>
+            [
+              'tgl sangu spj',
+              'tanggal sangu spj',
+              'tgl sangu',
+              'tanggal sangu',
+              'tgl spj',
+              'tanggal spj',
+              'tgl transfer sangu',
+              'sangu transfer date',
+              'tgl berangkat',
+              'waktu berangkat',
+              'departure time',
+            ].includes(k) ||
+            (k.includes('sangu') && !/(nominal|nilai|jumlah|rp|uang)/.test(k)) ||
+            (k.includes('spj') && /(tgl|tanggal|waktu|date)/.test(k))
+        );
+        const rawRencana = pickExcelValue(
+          r,
+          (k) =>
+            [
+              'rencana tiba',
+              'tgl rencana tiba',
+              'tanggal rencana tiba',
+              'est tiba',
+              'estimasi tiba',
+              'eta',
+              'estimated arrival',
+              'target tiba',
+              'jadwal tiba',
+            ].includes(k) ||
+            ((k.includes('rencana') || k.includes('est') || k.includes('target')) &&
+              k.includes('tiba'))
+        );
+        const rawTiba = pickExcelValue(
+          r,
+          (k) =>
+            [
+              'tgl tiba',
+              'tanggal tiba',
+              'tgl tiba bongkar',
+              'waktu tiba',
+              'aktual tiba',
+              'actual arrival',
+              'tgl bongkar',
+              'tanggal bongkar',
+              'arrival unload date',
+            ].includes(k) ||
+            (k.includes('tiba') &&
+              !k.includes('rencana') &&
+              !k.includes('est') &&
+              !k.includes('target') &&
+              !k.includes('jadwal'))
+        );
+
+        const tglSanguSpj = parseExcelDateTime(rawSangu);
+        const parsedRencana = parseExcelDateTime(rawRencana);
+        const rencanaTiba =
+          parsedRencana ??
+          (tglSanguSpj && stdJam > 0
+            ? new Date(tglSanguSpj.getTime() + stdJam * 3600 * 1000)
+            : null);
+        const tglTiba = parseExcelDateTime(rawTiba);
+
+        if (tglSanguSpj) sanguCount++;
+        if (rencanaTiba) rencanaCount++;
+        if (tglTiba) tibaCount++;
+
         const rp = calculateShipmentRP(otifKirim, rcaCode, stdJam, 'SLIDE_7', rules);
+        const preserved = preservedMap.get(shipNo);
 
         shipmentMap.set(shipNo, {
           shipment_no: shipNo,
           spj: String(r['SPJ'] || '').trim(),
           tgl_shipment: formatIsoDate(tgl),
+          tgl_sangu_spj: tglSanguSpj ? tglSanguSpj.toISOString() : null,
+          rencana_tiba: rencanaTiba ? rencanaTiba.toISOString() : null,
+          tgl_tiba: tglTiba ? tglTiba.toISOString() : null,
           periode_cutoff: getCutoffPeriod(tgl),
           driver_id: dId,
           vendor_id: vId,
@@ -196,10 +322,14 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
           otif_kirim: otifKirim,
           otif_klaim: otifKlaim,
           rca_raw: rcaRaw,
-          rca_code: rcaCode,
-          verification_status: otifKirim === 'ONTIME' ? 'AUTO_OK' : 'PENDING',
-          rp_slide12: rp,
-          rp_slide7: rp,
+          rca_code: preserved ? preserved.rca_code : rcaCode,
+          verification_status: preserved
+            ? preserved.verification_status
+            : otifKirim === 'ONTIME'
+              ? 'AUTO_OK'
+              : 'PENDING',
+          rp_slide12: preserved ? preserved.rp_slide12 : rp,
+          rp_slide7: preserved ? preserved.rp_slide7 : rp,
         });
       }
 
@@ -220,7 +350,8 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
       setProgress(100);
       setLog(
         `Sukses mengimpor ${shipmentPayload.length.toLocaleString('id-ID')} shipment! ` +
-          `Auto-fallback Std. Waktu: ${fallbackCount} baris | Anomali RCA pada ONTIME dibersihkan: ${anomalyOntimeRca} baris.`
+          `Auto-fallback Std. Waktu: ${fallbackCount} baris | Anomali RCA pada ONTIME dibersihkan: ${anomalyOntimeRca} baris | ` +
+          `Jadwal terisi (Sangu/Rencana/Tiba): ${sanguCount}/${rencanaCount}/${tibaCount} baris.`
       );
       onSuccess();
     } catch (err: unknown) {

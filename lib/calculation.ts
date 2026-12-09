@@ -194,6 +194,75 @@ export function parseExcelDate(val: unknown): Date | null {
   return isNaN(parsed.getTime()) ? null : parsed;
 }
 
+export function parseExcelDateTime(val: unknown): Date | null {
+  if (val === null || val === undefined || val === '') return null;
+  if (val instanceof Date) {
+    return isNaN(val.getTime()) ? null : val;
+  }
+  if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+    const utcMs = Math.round((val - 25569) * 86400 * 1000);
+    const d = new Date(utcMs);
+    if (isNaN(d.getTime())) return null;
+    // Gunakan komponen UTC sebagai jam dinding lokal agar tidak bergeser oleh timezone
+    return new Date(
+      d.getUTCFullYear(),
+      d.getUTCMonth(),
+      d.getUTCDate(),
+      d.getUTCHours(),
+      d.getUTCMinutes(),
+      d.getUTCSeconds()
+    );
+  }
+  const str = String(val).trim();
+  if (!str) return null;
+
+  const dmy = str.match(
+    /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/
+  );
+  if (dmy) {
+    const d = new Date(
+      Number(dmy[3]),
+      Number(dmy[2]) - 1,
+      Number(dmy[1]),
+      Number(dmy[4] || 0),
+      Number(dmy[5] || 0),
+      Number(dmy[6] || 0)
+    );
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  const ymd = str.match(
+    /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/
+  );
+  if (ymd && !str.endsWith('Z') && !/[+-]\d{2}:?\d{2}$/.test(str)) {
+    const d = new Date(
+      Number(ymd[1]),
+      Number(ymd[2]) - 1,
+      Number(ymd[3]),
+      Number(ymd[4] || 0),
+      Number(ymd[5] || 0),
+      Number(ymd[6] || 0)
+    );
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  const parsed = new Date(str);
+  return isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function formatDateTimeId(iso: string | null | undefined): string {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '-';
+  const hasTime = d.getHours() !== 0 || d.getMinutes() !== 0;
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    ...(hasTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+  }).format(d);
+}
+
 export function formatIsoDate(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
