@@ -497,7 +497,7 @@ export default function RulesManager({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* SECTION 1: EDITOR TABEL TARIF */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-slate-800">
@@ -684,7 +684,7 @@ export default function RulesManager({
         {/* SECTION 2: EDITOR KETENTUAN BERLAKU */}
         <form
           onSubmit={handleSavePolicy}
-          className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4"
+          className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 min-w-0"
         >
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -890,7 +890,7 @@ export default function RulesManager({
       </div>
 
       {/* SECTION 3: EDITOR MASTER KATEGORI RCA */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-slate-800 flex items-center gap-2">

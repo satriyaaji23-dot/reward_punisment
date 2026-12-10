@@ -100,7 +100,7 @@ function LoginForm() {
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
-          <div className="grid grid-cols-2 text-sm font-medium">
+          <div className="grid grid-cols-2 text-xs sm:text-sm font-medium">
             {(
               [
                 { id: 'driver', label: 'Driver', icon: Truck },
@@ -114,7 +114,7 @@ function LoginForm() {
                   key={t.id}
                   type="button"
                   onClick={() => setMode(t.id)}
-                  className={`flex items-center justify-center gap-2 py-3.5 border-b-2 transition ${
+                  className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-3.5 border-b-2 transition ${
                     active
                       ? 'border-red-600 text-red-700 bg-red-50/50'
                       : 'border-slate-200 text-slate-500 hover:text-slate-800'
@@ -139,7 +139,7 @@ function LoginForm() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={mode === 'driver' ? 'mis. budi.santoso' : 'mis. admin'}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
             <div>
@@ -150,7 +150,7 @@ function LoginForm() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 pr-10 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
                 />
                 <button
                   type="button"

@@ -447,13 +447,13 @@ export default function ControlTowerDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-clip">
       {/* Header */}
       <header className="bg-slate-900 text-white border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <p className="text-xs uppercase tracking-wider text-red-400 font-semibold">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[11px] sm:text-xs uppercase tracking-wider text-red-400 font-semibold">
                 PT Semen Indonesia Logistik &bull; Departemen Control Tower
               </p>
               <span
@@ -471,16 +471,16 @@ export default function ControlTowerDashboard() {
                 {realtimeConnected ? 'Live' : 'Connecting'}
               </span>
             </div>
-            <h1 className="text-lg sm:text-xl font-bold">
+            <h1 className="text-base sm:text-xl font-bold">
               Sistem Reward &amp; Punishment OTIF Non-Semen
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+          <div className="w-full lg:w-auto flex flex-wrap items-center gap-2 text-xs sm:text-sm">
             <select
               value={selectedPeriode}
               onChange={(e) => setSelectedPeriode(e.target.value)}
-              className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+              className="flex-1 sm:flex-none min-w-[140px] bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
             >
               {periodes.length === 0 && <option value="">Belum ada bulan</option>}
               {periodes.map((p) => (
@@ -493,7 +493,7 @@ export default function ControlTowerDashboard() {
             <select
               value={filterArmada}
               onChange={(e) => setFilterArmada(e.target.value as 'ALL' | 'INTERNAL' | 'MITRA')}
-              className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+              className="flex-1 sm:flex-none min-w-[140px] bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
             >
               <option value="ALL">Semua Armada</option>
               <option value="INTERNAL">Internal PT SILOG</option>
@@ -516,7 +516,7 @@ export default function ControlTowerDashboard() {
               }}
             />
 
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-700">
+            <div className="flex items-center gap-2 sm:pl-2 sm:border-l sm:border-slate-700">
               <span className="text-xs text-slate-300 hidden md:inline">{profile.full_name}</span>
               <button
                 type="button"
@@ -532,7 +532,7 @@ export default function ControlTowerDashboard() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-5 text-sm font-medium border-t border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar gap-4 sm:gap-5 text-xs sm:text-sm font-medium border-t border-slate-800">
           {[
             { id: 'overview', label: 'Overview OTIF', icon: Truck },
             {
@@ -594,28 +594,28 @@ export default function ControlTowerDashboard() {
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
+                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                   <span>OTIF KIRIM (ON TIME)</span>
-                  <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
-                <p className="text-2xl font-bold mt-2">{kpi.otdPct}%</p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words">{kpi.otdPct}%</p>
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                   {kpi.totalTrip.toLocaleString('id-ID')} trip &bull; In-Full {kpi.inFullPct}% &bull; True OTIF{' '}
                   {kpi.trueOtifPct}%
                 </p>
               </div>
 
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
+                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                   <span>KASUS DRIVER FAULT</span>
-                  <AlertCircle className="w-4 h-4 text-red-600" />
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
                 </div>
-                <p className="text-2xl font-bold mt-2 text-red-600">
+                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-red-600 break-words">
                   {kpi.totalDriverFault.toLocaleString('id-ID')}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                   {rules.rcaOptions
                     .filter((r) => r.fault)
                     .map((r) => r.label)
@@ -623,30 +623,30 @@ export default function ControlTowerDashboard() {
                 </p>
               </div>
 
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
+                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                   <span>ESTIMASI PENCAIRAN (TGL {rules.policy.payout_day})</span>
-                  <Wallet className="w-4 h-4 text-blue-600" />
+                  <Wallet className="w-4 h-4 text-blue-600 shrink-0" />
                 </div>
-                <p className="text-2xl font-bold mt-2 text-blue-700">
+                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-blue-700 break-words">
                   {formatRupiah(kpi.totalPayout)}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                   {rules.policy.zero_floor_enabled
                     ? 'Mekanisme Zero-Floor Aktif'
                     : 'Tanpa Zero-Floor'}
                 </p>
               </div>
 
-              <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
+                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                   <span>DRIVER SALDO NEGATIF</span>
-                  <AlertCircle className="w-4 h-4 text-amber-600" />
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                 </div>
-                <p className="text-2xl font-bold mt-2 text-amber-700">
+                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-amber-700 break-words">
                   {kpi.negDrivers} Driver
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                   Dari {kpi.totalDrivers} driver aktif (masuk pembinaan/SP)
                 </p>
               </div>
@@ -668,7 +668,7 @@ export default function ControlTowerDashboard() {
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm min-w-0">
                   <h2 className="text-base font-semibold mb-1">
                     Persentase ONTIME per Armada / Vendor (Top 6 Volume)
                   </h2>
@@ -688,7 +688,7 @@ export default function ControlTowerDashboard() {
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm min-w-0">
                   <h2 className="text-base font-semibold mb-1">
                     Pareto Penyebab Keterlambatan (Top 6 RCA)
                   </h2>
@@ -722,7 +722,7 @@ export default function ControlTowerDashboard() {
         {/* TAB 2: VERIFIKASI RCA */}
         {activeTab === 'verifikasi' && (
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold">
                   Antrean Verifikasi RCA Keterlambatan (Tim Control Tower)
@@ -731,15 +731,15 @@ export default function ControlTowerDashboard() {
                   Verifikasi inputan RCA driver dari FIOS, unggah bukti GPS/foto bongkar, dan sistem otomatis memperbarui nominal R&amp;P.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <div className="relative">
+              <div className="w-full sm:w-auto flex flex-wrap items-center gap-2 text-xs">
+                <div className="relative flex-1 sm:flex-none min-w-[160px]">
                   <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
                   <input
                     type="text"
                     placeholder="Cari shipment / driver..."
                     value={searchQueue}
                     onChange={(e) => setSearchQueue(e.target.value)}
-                    className="pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg"
+                    className="w-full sm:w-48 pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg"
                   />
                 </div>
                 <select
@@ -749,7 +749,7 @@ export default function ControlTowerDashboard() {
                       e.target.value as 'ALL' | 'SUBMITTED' | 'PENDING' | 'VERIFIED' | 'REJECTED'
                     )
                   }
-                  className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                  className="w-full sm:w-auto border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
                 >
                   <option value="ALL">Semua Status</option>
                   <option value="SUBMITTED">Ajuan Driver ({submittedPendingCount})</option>
@@ -759,7 +759,177 @@ export default function ControlTowerDashboard() {
                 </select>
               </div>
             </div>
-            <div className="overflow-x-auto">
+
+            {/* Mobile verification cards */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {filteredQueue.length === 0 && (
+                <div className="p-6 text-center text-xs text-slate-400">
+                  Tidak ada shipment LATE yang sesuai filter.
+                </div>
+              )}
+              {filteredQueue.map((row) => {
+                const rpVal = row.rp_slide7;
+                const selectedRca =
+                  draftRca[row.id] ??
+                  row.rca_code ??
+                  row.driver_rca_code ??
+                  'KENDALA_OPERASIONAL';
+                const noteVal = draftNote[row.id] ?? row.verification_note ?? '';
+                const isSaving = savingRowId === row.id;
+                const driverRcaLabel =
+                  rules.rcaOptions.find((o) => o.code === row.driver_rca_code)?.label ??
+                  row.driver_rca_code;
+                return (
+                  <div key={row.id} className="p-4 space-y-3 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-bold text-slate-800">{row.shipment_no}</span>
+                          {row.driver_submitted_at && row.verification_status === 'PENDING' && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">
+                              Ajuan Driver
+                            </span>
+                          )}
+                          <span
+                            className={`px-1.5 py-0.5 rounded font-medium text-[10px] ${
+                              row.verification_status === 'VERIFIED'
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : row.verification_status === 'REJECTED'
+                                  ? 'bg-red-100 text-red-700'
+                                  : 'bg-slate-200 text-slate-600'
+                            }`}
+                          >
+                            {row.verification_status}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {row.tgl_shipment} &bull; {row.nopol}
+                        </p>
+                        <p className="font-medium text-slate-700 mt-0.5">
+                          {row.drivers?.nama_driver}
+                        </p>
+                        <p className="text-[11px] text-slate-500">{row.vendors?.nama_vendor}</p>
+                      </div>
+                      <div
+                        className={`text-sm font-bold whitespace-nowrap ${
+                          rpVal < 0 ? 'text-red-600' : 'text-slate-600'
+                        }`}
+                      >
+                        {formatRupiah(rpVal)}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px]">
+                      <div>
+                        <span className="text-slate-500 block">Std. Waktu</span>
+                        <span className="font-semibold text-slate-800">{row.std_waktu_jam}j</span>{' '}
+                        <span className="text-red-600 font-semibold">
+                          (Real {row.real_perjalanan_jam}j)
+                        </span>
+                        {row.is_std_fallback && (
+                          <span className="block text-[10px] text-amber-700">Auto-Fallback KM</span>
+                        )}
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Sangu / SPJ</span>
+                        <span className="font-medium text-slate-800">
+                          {formatDateTimeId(row.tgl_sangu_spj)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Rencana Tiba</span>
+                        <span className="font-medium text-slate-800">
+                          {formatDateTimeId(row.rencana_tiba)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Tgl Tiba</span>
+                        <span className="font-semibold text-red-600">
+                          {formatDateTimeId(row.tgl_tiba)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {row.driver_submitted_at && (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-[11px] text-blue-900">
+                        <div className="font-semibold">Ajuan Driver: {driverRcaLabel}</div>
+                        {row.driver_note && (
+                          <div className="text-blue-700 mt-0.5">&ldquo;{row.driver_note}&rdquo;</div>
+                        )}
+                      </div>
+                    )}
+
+                    <div>
+                      {row.bukti_url ? (
+                        <a
+                          href={row.bukti_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-blue-600 underline font-medium text-[11px]"
+                        >
+                          Lihat Bukti GPS / Foto
+                        </a>
+                      ) : (
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) =>
+                            e.target.files?.[0] && handleUploadEvidence(row, e.target.files[0])
+                          }
+                          className="w-full text-[11px]"
+                        />
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <select
+                        value={selectedRca}
+                        onChange={(e) =>
+                          setDraftRca((prev) => ({ ...prev, [row.id]: e.target.value }))
+                        }
+                        className="w-full max-w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                      >
+                        {rules.rcaOptions.map((opt) => (
+                          <option key={opt.code} value={opt.code}>
+                            {opt.label} {opt.fault ? '(Sanksi)' : '(Bebas)'}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="Catatan verifikasi admin (opsional)..."
+                        value={noteVal}
+                        onChange={(e) =>
+                          setDraftNote((prev) => ({ ...prev, [row.id]: e.target.value }))
+                        }
+                        className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={isSaving}
+                        onClick={() => handleVerifyRca(row)}
+                        className="inline-flex items-center justify-center gap-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-xs font-semibold"
+                      >
+                        <Check className="w-3.5 h-3.5" /> Verifikasi
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isSaving}
+                        onClick={() => handleRejectRca(row)}
+                        className="inline-flex items-center justify-center gap-1 py-2 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 disabled:opacity-50 text-xs font-semibold"
+                      >
+                        <X className="w-3.5 h-3.5" /> Tolak
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-100 text-slate-600 uppercase">
                   <tr>
@@ -945,7 +1115,7 @@ export default function ControlTowerDashboard() {
         {/* TAB 3: LEADERBOARD & REKAP R&P */}
         {activeTab === 'leaderboard' && (
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold">
                   Leaderboard Kinerja &amp; Rekap Pencairan Driver (Tim MD)
@@ -960,25 +1130,25 @@ export default function ControlTowerDashboard() {
               <button
                 onClick={exportPayrollCsv}
                 disabled={filteredLeaderboard.length === 0}
-                className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-xs font-medium px-4 py-2 rounded-lg"
+                className="w-full sm:w-auto justify-center flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-xs font-medium px-4 py-2 rounded-lg"
               >
                 <Download className="w-4 h-4" /> Export CSV Siap Bayar (Tgl {rules.policy.payout_day})
               </button>
             </div>
 
             <div className="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-3 text-xs">
-              <div className="relative">
+              <div className="relative w-full sm:w-auto">
                 <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Cari nama driver / vendor..."
                   value={searchDriver}
                   onChange={(e) => setSearchDriver(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg bg-white w-56"
+                  className="pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg bg-white w-full sm:w-56"
                 />
               </div>
 
-              <label className="flex items-center gap-1.5 text-slate-600">
+              <label className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-1.5 text-slate-600">
                 Min. Trip:
                 <select
                   value={minTrip}
@@ -992,7 +1162,7 @@ export default function ControlTowerDashboard() {
                 </select>
               </label>
 
-              <label className="flex items-center gap-1.5 text-slate-600">
+              <label className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-1.5 text-slate-600">
                 Urutkan:
                 <select
                   value={sortBy}
@@ -1009,7 +1179,90 @@ export default function ControlTowerDashboard() {
               </label>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile leaderboard cards */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {filteredLeaderboard.slice(0, 150).map((r, idx) => {
+                const net = r.net_slide7;
+                const payout = calculateFinalPayout(net, rules.policy);
+                const esc = getEscalationStatus(
+                  net,
+                  r.driver_fault,
+                  r.tipe_armada,
+                  rules.policy
+                );
+                return (
+                  <div key={`${r.driver_id}_${r.vendor_id}`} className="p-4 space-y-2.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-bold text-slate-400">#{idx + 1}</span>
+                          <span className="font-bold text-slate-800">{r.nama_driver}</span>
+                        </div>
+                        <div className="text-[11px] text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
+                          <span>{r.nama_vendor}</span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                              r.tipe_armada === 'INTERNAL'
+                                ? 'bg-red-100 text-red-700'
+                                : 'bg-slate-200 text-slate-700'
+                            }`}
+                          >
+                            {r.tipe_armada}
+                          </span>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium border whitespace-nowrap ${esc.color}`}
+                      >
+                        {esc.label}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-5 gap-1.5 bg-slate-50 border border-slate-200 rounded-lg p-2 text-center text-[11px]">
+                      <div>
+                        <span className="text-slate-500 block">Trip</span>
+                        <span className="font-semibold text-slate-800">{r.total_trip}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Raw</span>
+                        <span className="font-semibold text-slate-800">{r.otd_raw_pct}%</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Adj.</span>
+                        <span className="font-semibold text-blue-700">{r.otd_adjusted_pct}%</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">In-Full</span>
+                        <span className="font-semibold text-slate-800">{r.in_full_pct}%</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Fault</span>
+                        <span className="font-semibold text-red-600">{r.driver_fault}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-0.5 text-[11px]">
+                      <div>
+                        <span className="text-slate-500">Saldo Net:</span>{' '}
+                        <span
+                          className={`font-semibold ${
+                            net < 0 ? 'text-red-600' : 'text-emerald-700'
+                          }`}
+                        >
+                          {formatRupiah(net)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500">Pencairan:</span>{' '}
+                        <span className="font-bold text-slate-900">{formatRupiah(payout)}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-100 text-slate-600 uppercase">
                   <tr>

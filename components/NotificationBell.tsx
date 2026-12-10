@@ -210,7 +210,7 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
         </button>
 
         {open && (
-          <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 z-50 overflow-hidden">
+          <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 z-50 overflow-hidden max-h-[75vh] flex flex-col">
             <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div>
                 <p className="text-xs font-semibold text-slate-800">Notifikasi</p>
@@ -229,7 +229,7 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
               )}
             </div>
 
-            <div className="max-h-96 overflow-y-auto divide-y divide-slate-100">
+            <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
               {items.length === 0 ? (
                 <div className="p-6 text-center text-xs text-slate-400">
                   Belum ada notifikasi.
@@ -288,7 +288,7 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
       </div>
 
       {toast && (
-        <div className="fixed bottom-4 right-4 z-50 max-w-sm bg-slate-900 text-white rounded-xl shadow-2xl border border-slate-700 p-3.5 flex items-start gap-3">
+        <div className="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-50 bg-slate-900 text-white rounded-xl shadow-2xl border border-slate-700 p-3.5 flex items-start gap-3">
           <div className="p-1.5 rounded-lg bg-red-600/20 text-red-400 shrink-0 mt-0.5">
             <Bell className="w-4 h-4" />
           </div>
