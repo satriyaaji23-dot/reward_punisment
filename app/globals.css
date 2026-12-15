@@ -7,6 +7,10 @@ body {
   overflow-x: clip;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
@@ -18,4 +22,169 @@ body {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+@layer components {
+  /* Surfaces */
+  .dark .bg-slate-50 {
+    background-color: #0b1120;
+  }
+  .dark .bg-white {
+    background-color: #0f172a;
+  }
+  .dark .bg-white .bg-slate-50,
+  .dark .bg-slate-50\/90 {
+    background-color: #162032;
+  }
+  .dark .bg-slate-100 {
+    background-color: #1e293b;
+  }
+  .dark .bg-slate-200 {
+    background-color: #334155;
+  }
+  .dark .hover\:bg-slate-50:hover,
+  .dark .hover\:bg-slate-100:hover {
+    background-color: #1e293b;
+  }
+
+  /* Borders & dividers */
+  .dark .border-slate-100,
+  .dark .border-slate-200 {
+    border-color: #1e293b;
+  }
+  .dark .border-slate-300 {
+    border-color: #334155;
+  }
+  .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+  .dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #1e293b;
+  }
+
+  /* Text hierarchy */
+  .dark .text-slate-900,
+  .dark .text-slate-800 {
+    color: #f1f5f9;
+  }
+  .dark .text-slate-700 {
+    color: #cbd5e1;
+  }
+  .dark .text-slate-600,
+  .dark .text-slate-500 {
+    color: #94a3b8;
+  }
+  .dark .text-slate-400 {
+    color: #64748b;
+  }
+
+  /* Semantic accents: Red */
+  .dark .bg-red-50,
+  .dark .bg-red-50\/50,
+  .dark .hover\:bg-red-50:hover {
+    background-color: rgba(127, 29, 29, 0.28);
+  }
+  .dark .bg-red-100 {
+    background-color: rgba(153, 27, 27, 0.35);
+  }
+  .dark .border-red-200 {
+    border-color: rgba(185, 28, 28, 0.5);
+  }
+  .dark .border-red-300 {
+    border-color: rgba(220, 38, 38, 0.55);
+  }
+  .dark .text-red-600 {
+    color: #f87171;
+  }
+  .dark .text-red-700,
+  .dark .text-red-800 {
+    color: #fca5a5;
+  }
+
+  /* Semantic accents: Emerald */
+  .dark .bg-emerald-50 {
+    background-color: rgba(6, 78, 59, 0.28);
+  }
+  .dark .bg-emerald-100 {
+    background-color: rgba(6, 95, 70, 0.38);
+  }
+  .dark .border-emerald-200,
+  .dark .border-emerald-300 {
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+  .dark .text-emerald-700,
+  .dark .text-emerald-800,
+  .dark .text-emerald-900 {
+    color: #6ee7b7;
+  }
+
+  /* Semantic accents: Blue */
+  .dark .bg-blue-50,
+  .dark .bg-blue-50\/50,
+  .dark .hover\:bg-blue-50:hover {
+    background-color: rgba(30, 58, 138, 0.26);
+  }
+  .dark .bg-blue-100 {
+    background-color: rgba(30, 64, 175, 0.38);
+  }
+  .dark .border-blue-200 {
+    border-color: rgba(59, 130, 246, 0.45);
+  }
+  .dark .text-blue-600,
+  .dark .text-blue-700,
+  .dark .text-blue-800,
+  .dark .text-blue-900 {
+    color: #93c5fd;
+  }
+
+  /* Semantic accents: Amber */
+  .dark .bg-amber-50,
+  .dark .bg-amber-50\/90 {
+    background-color: rgba(120, 53, 15, 0.26);
+  }
+  .dark .bg-amber-100,
+  .dark .bg-amber-200 {
+    background-color: rgba(146, 64, 14, 0.38);
+  }
+  .dark .border-amber-200,
+  .dark .border-amber-300 {
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+  .dark .text-amber-700,
+  .dark .text-amber-800,
+  .dark .text-amber-900 {
+    color: #fcd34d;
+  }
+
+  /* Semantic accents: Orange & Indigo */
+  .dark .bg-orange-100 {
+    background-color: rgba(154, 52, 18, 0.35);
+  }
+  .dark .border-orange-300 {
+    border-color: rgba(249, 115, 22, 0.45);
+  }
+  .dark .text-orange-800 {
+    color: #fdba74;
+  }
+  .dark .bg-indigo-100 {
+    background-color: rgba(55, 48, 163, 0.38);
+  }
+  .dark .text-indigo-700 {
+    color: #a5b4fc;
+  }
+
+  /* Form controls inside main & forms (preserves dark header controls) */
+  .dark main input:not([type="checkbox"]):not([type="file"]),
+  .dark main select,
+  .dark main textarea,
+  .dark form input:not([type="checkbox"]):not([type="file"]),
+  .dark form select,
+  .dark form textarea {
+    background-color: #1e293b;
+    color: #f1f5f9;
+    border-color: #334155;
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: #64748b;
+  }
 }

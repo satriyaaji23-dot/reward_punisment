@@ -22,6 +22,7 @@ import {
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthGate';
 import NotificationBell from '@/components/NotificationBell';
+import ThemeToggle from '@/components/ThemeToggle';
 import {
   buildTariffDisplayRows,
   calculateFinalPayout,
@@ -453,7 +454,7 @@ export default function DriverPortalPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-clip">
       {/* Header */}
-      <header className="bg-slate-900 text-white border-b border-slate-800">
+      <header className="bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -497,6 +498,8 @@ export default function DriverPortalPage() {
                 </option>
               ))}
             </select>
+
+            <ThemeToggle />
 
             <NotificationBell
               onNavigateShipment={(shipmentId) => {
@@ -626,7 +629,7 @@ export default function DriverPortalPage() {
             </div>
 
             {myRank && (
-              <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 dark:border dark:border-slate-700">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-lg bg-amber-500/20 text-amber-300">
                     <Trophy className="w-5 h-5" />

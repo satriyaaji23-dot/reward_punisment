@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Loader2, LogIn, ShieldCheck, Truck, AlertTriangle } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { fetchOwnProfile } from '@/components/AuthGate';
+import ThemeToggle from '@/components/ThemeToggle';
 import { homePathForRole, normalizeUsername, usernameToEmail } from '@/lib/auth';
 
 type Mode = 'driver' | 'admin';
@@ -87,19 +88,22 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-4 transition-colors">
+      <ThemeToggle variant="floating" />
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
-          <p className="text-xs uppercase tracking-wider text-red-400 font-semibold">
+          <p className="text-xs uppercase tracking-wider text-red-600 dark:text-red-400 font-semibold">
             PT Semen Indonesia Logistik
           </p>
-          <h1 className="text-xl sm:text-2xl font-bold text-white mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1">
             OTIF Reward &amp; Punishment
           </h1>
-          <p className="text-sm text-slate-400 mt-1">Masuk ke portal Control Tower atau Driver</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Masuk ke portal Control Tower atau Driver
+          </p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
           <div className="grid grid-cols-2 text-xs sm:text-sm font-medium">
             {(
               [

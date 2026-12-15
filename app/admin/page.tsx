@@ -36,6 +36,7 @@ import AccountManager from '@/components/AccountManager';
 import NotificationBell from '@/components/NotificationBell';
 import BroadcastModal from '@/components/BroadcastModal';
 import RulesManager from '@/components/RulesManager';
+import ThemeToggle, { useTheme } from '@/components/ThemeToggle';
 import {
   calculateFinalPayout,
   calculateShipmentRP,
@@ -107,6 +108,7 @@ interface ParetoRow {
 
 export default function ControlTowerDashboard() {
   const { profile, signOut } = useAuth();
+  const { isDark } = useTheme();
   const { rules, policyTableReady, reloadRules } = useOtifRules();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [periodes, setPeriodes] = useState<string[]>([]);
@@ -449,7 +451,7 @@ export default function ControlTowerDashboard() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-clip">
       {/* Header */}
-      <header className="bg-slate-900 text-white border-b border-slate-800">
+      <header className="bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -508,6 +510,8 @@ export default function ControlTowerDashboard() {
               <Megaphone className="w-3.5 h-3.5 text-amber-400" />
               <span className="hidden sm:inline">Pengumuman</span>
             </button>
+
+            <ThemeToggle />
 
             <NotificationBell
               onNavigateShipment={() => {
@@ -678,10 +682,32 @@ export default function ControlTowerDashboard() {
                   <div className="h-72">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={vendorChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                        <XAxis dataKey="vendor" tick={{ fontSize: 10 }} interval={0} angle={-15} textAnchor="end" height={55} />
-                        <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
-                        <Tooltip />
+                        <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#334155' : '#e2e8f0'} />
+                        <XAxis
+                          dataKey="vendor"
+                          tick={{ fontSize: 10, fill: isDark ? '#cbd5e1' : '#475569' }}
+                          interval={0}
+                          angle={-15}
+                          textAnchor="end"
+                          height={55}
+                        />
+                        <YAxis
+                          domain={[0, 100]}
+                          unit="%"
+                          tick={{ fontSize: 11, fill: isDark ? '#cbd5e1' : '#475569' }}
+                        />
+                        <Tooltip
+                          contentStyle={
+                            isDark
+                              ? {
+                                  backgroundColor: '#0f172a',
+                                  borderColor: '#334155',
+                                  color: '#f8fafc',
+                                  borderRadius: '0.5rem',
+                                }
+                              : undefined
+                          }
+                        />
                         <Bar dataKey="otdPct" name="OTD (%)" fill="#2563eb" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
@@ -698,10 +724,28 @@ export default function ControlTowerDashboard() {
                   <div className="h-72">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={paretoChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                        <XAxis dataKey="nama_rca" tick={{ fontSize: 10 }} interval={0} angle={-15} textAnchor="end" height={55} />
-                        <YAxis tick={{ fontSize: 11 }} />
-                        <Tooltip />
+                        <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#334155' : '#e2e8f0'} />
+                        <XAxis
+                          dataKey="nama_rca"
+                          tick={{ fontSize: 10, fill: isDark ? '#cbd5e1' : '#475569' }}
+                          interval={0}
+                          angle={-15}
+                          textAnchor="end"
+                          height={55}
+                        />
+                        <YAxis tick={{ fontSize: 11, fill: isDark ? '#cbd5e1' : '#475569' }} />
+                        <Tooltip
+                          contentStyle={
+                            isDark
+                              ? {
+                                  backgroundColor: '#0f172a',
+                                  borderColor: '#334155',
+                                  color: '#f8fafc',
+                                  borderRadius: '0.5rem',
+                                }
+                              : undefined
+                          }
+                        />
                         <Bar dataKey="total_kasus" name="Jumlah Kasus" radius={[6, 6, 0, 0]}>
                           {paretoChartData.map((entry, idx) => (
                             <Cell
