@@ -199,7 +199,7 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="Notifikasi"
-          className="relative flex items-center justify-center p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
+          className="relative flex items-center justify-center p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 dark:text-slate-200 transition"
         >
           <Bell className="w-4 h-4" />
           {unreadCount > 0 && (
@@ -222,7 +222,7 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
                 <button
                   type="button"
                   onClick={markAllRead}
-                  className="flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-700"
+                  className="flex items-center gap-1 text-[11px] font-medium text-red-600 hover:text-red-700"
                 >
                   <CheckCheck className="w-3.5 h-3.5" /> Tandai semua dibaca
                 </button>
@@ -244,7 +244,7 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
                       onClick={() => handleClickItem(n)}
                       className={`px-4 py-3 flex items-start gap-2.5 transition ${
                         n.shipment_id && onNavigateShipment ? 'cursor-pointer' : ''
-                      } ${n.is_read ? 'bg-white hover:bg-slate-50' : 'bg-blue-50/50 hover:bg-blue-50'}`}
+                      } ${n.is_read ? 'bg-white hover:bg-slate-50' : 'bg-red-50/50 hover:bg-red-50'}`}
                     >
                       <span className={`p-1.5 rounded-lg shrink-0 mt-0.5 ${meta.badge}`}>
                         <Icon className="w-3.5 h-3.5" />

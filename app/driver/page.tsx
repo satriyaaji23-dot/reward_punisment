@@ -21,8 +21,7 @@ import {
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthGate';
-import NotificationBell from '@/components/NotificationBell';
-import ThemeToggle from '@/components/ThemeToggle';
+import DashboardShell, { type ShellNavItem } from '@/components/DashboardShell';
 import {
   buildTariffDisplayRows,
   calculateFinalPayout,
@@ -451,205 +450,169 @@ export default function DriverPortalPage() {
     rules.policy
   );
 
+  const driverNavItems: ShellNavItem[] = [
+    { id: 'ringkasan', label: 'Ringkasan & Trip', icon: Truck },
+    {
+      id: 'ajuan',
+      label: 'Ajukan RCA & Bukti',
+      icon: FileText,
+      badge: unverifiedLateCount,
+    },
+    { id: 'leaderboard', label: 'Peringkat Driver', icon: Trophy },
+    { id: 'aturan', label: 'Aturan & Tarif', icon: BookOpen },
+  ];
+
+  const driverPageMeta: Record<DriverTab, { title: string; subtitle: string }> = {
+    ringkasan: {
+      title: 'Ringkasan & Riwayat Trip',
+      subtitle: 'Pantau performa OTIF, saldo R&P, dan jadwal pengiriman Anda',
+    },
+    ajuan: {
+      title: 'Ajukan RCA & Bukti',
+      subtitle: 'Kirim alasan keterlambatan beserta bukti pendukung ke Control Tower',
+    },
+    leaderboard: {
+      title: 'Peringkat Driver',
+      subtitle: 'Perbandingan performa OTIF dan saldo net seluruh driver bulan ini',
+    },
+    aturan: {
+      title: 'Aturan & Tarif R&P',
+      subtitle: 'Ketentuan tarif Slide 7, kategori RCA resmi, dan eskalasi sanksi',
+    },
+  };
+
+  const driverSubtext = [
+    driverInfo?.vendor?.nama_vendor || 'Vendor belum tercatat',
+    driverInfo?.nopol_terakhir || null,
+  ]
+    .filter(Boolean)
+    .join(' • ');
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-clip">
-      {/* Header */}
-      <header className="bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[11px] sm:text-xs uppercase tracking-wider text-red-400 font-semibold">
-                PT Semen Indonesia Logistik &bull; Portal Driver
+    <DashboardShell
+      portalLabel="Portal Driver"
+      appTitle="OTIF Reward & Punishment Non-Semen"
+      pageTitle={driverPageMeta[activeTab].title}
+      pageSubtitle={driverPageMeta[activeTab].subtitle}
+      userName={driverInfo?.nama_driver || profile.full_name}
+      userSubtext={driverSubtext}
+      navItems={driverNavItems}
+      activeTab={activeTab}
+      onSelectTab={(id) => setActiveTab(id as DriverTab)}
+      realtimeConnected={realtimeConnected}
+      onNavigateShipment={(shipmentId) => {
+        setActiveTab('ajuan');
+        setOpenShipmentId(shipmentId);
+      }}
+      onSignOut={signOut}
+      headerActions={
+        <select
+          value={selectedPeriode}
+          onChange={(e) => setSelectedPeriode(e.target.value)}
+          className="flex-1 sm:flex-none min-w-[140px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
+        >
+          {periodes.length === 0 && <option value="">Belum ada bulan</option>}
+          {periodes.map((p) => (
+            <option key={p} value={p}>
+              Bulan: {formatPeriodLabel(p)}
+            </option>
+          ))}
+        </select>
+      }
+    >
+      {loading && (
+        <div className="flex items-center gap-2 text-sm text-slate-500">
+          <RefreshCw className="w-4 h-4 animate-spin text-red-600" /> Memuat data bulan...
+        </div>
+      )}
+
+      {/* TAB 1: RINGKASAN & TRIP */}
+      {activeTab === 'ringkasan' && (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-emerald-600 shadow-sm min-w-0">
+              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+                <span>OTIF KIRIM (RAW)</span>
+                <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+              </div>
+              <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words tabular-nums">
+                {summary ? `${summary.otd_raw_pct}%` : '0%'}
               </p>
-              <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                  realtimeConnected
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                    : 'bg-slate-800 text-slate-400 border border-slate-700'
-                }`}
-              >
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
+                {summary?.total_ontime ?? 0} ontime dari {summary?.total_trip ?? 0} trip
+              </p>
+            </div>
+
+            <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-slate-800 dark:border-t-slate-400 shadow-sm min-w-0">
+              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+                <span>OTD ADJUSTED &amp; IN-FULL</span>
+                <Award className="w-4 h-4 text-red-600 shrink-0" />
+              </div>
+              <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-slate-900 break-words tabular-nums">
+                {summary ? `${summary.otd_adjusted_pct}%` : '0%'}
+              </p>
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
+                In-Full: {summary ? `${summary.in_full_pct}%` : '0%'} &bull; Non-Driver Fault:{' '}
+                {summary?.non_driver_fault ?? 0}
+              </p>
+            </div>
+
+            <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-red-600 shadow-sm min-w-0">
+              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+                <span>DRIVER FAULT &amp; STATUS</span>
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              </div>
+              <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-red-600 break-words tabular-nums">
+                {summary?.driver_fault ?? 0} Kasus
+              </p>
+              <div className="mt-1.5">
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    realtimeConnected ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
-                  }`}
-                />
-                {realtimeConnected ? 'Live' : 'Connecting'}
-              </span>
-            </div>
-            <h1 className="text-base sm:text-xl font-bold mt-0.5 truncate">
-              {driverInfo?.nama_driver || profile.full_name}
-            </h1>
-            <p className="text-xs text-slate-400 truncate">
-              {driverInfo?.vendor?.nama_vendor || 'Vendor belum tercatat'}
-              {driverInfo?.nopol_terakhir ? ` • ${driverInfo.nopol_terakhir}` : ''}
-            </p>
-          </div>
-
-          <div className="w-full sm:w-auto flex items-center gap-2 text-xs sm:text-sm">
-            <select
-              value={selectedPeriode}
-              onChange={(e) => setSelectedPeriode(e.target.value)}
-              className="flex-1 sm:flex-none min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
-            >
-              {periodes.length === 0 && <option value="">Belum ada bulan</option>}
-              {periodes.map((p) => (
-                <option key={p} value={p}>
-                  Bulan: {formatPeriodLabel(p)}
-                </option>
-              ))}
-            </select>
-
-            <ThemeToggle />
-
-            <NotificationBell
-              onNavigateShipment={(shipmentId) => {
-                setActiveTab('ajuan');
-                setOpenShipmentId(shipmentId);
-              }}
-            />
-
-            <button
-              type="button"
-              onClick={signOut}
-              className="flex items-center gap-1 bg-slate-800 hover:bg-red-700 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 hover:text-white transition shrink-0"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Keluar</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar gap-4 sm:gap-5 text-xs sm:text-sm font-medium border-t border-slate-800">
-          {[
-            { id: 'ringkasan', label: 'Ringkasan & Trip', icon: Truck },
-            {
-              id: 'ajuan',
-              label: 'Ajukan RCA & Bukti',
-              icon: FileText,
-              badge: unverifiedLateCount,
-            },
-            { id: 'leaderboard', label: 'Peringkat Driver', icon: Trophy },
-            { id: 'aturan', label: 'Aturan & Tarif', icon: BookOpen },
-          ].map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id as DriverTab)}
-                className={`flex items-center gap-2 py-3 border-b-2 whitespace-nowrap transition ${
-                  activeTab === t.id
-                    ? 'border-red-500 text-white'
-                    : 'border-transparent text-slate-400 hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {t.label}
-                {t.badge ? (
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none">
-                    {t.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </header>
-
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {loading && (
-          <div className="flex items-center gap-2 text-sm text-slate-500">
-            <RefreshCw className="w-4 h-4 animate-spin" /> Memuat data bulan...
-          </div>
-        )}
-
-        {/* TAB 1: RINGKASAN & TRIP */}
-        {activeTab === 'ringkasan' && (
-          <>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
-                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
-                  <span>OTIF KIRIM (RAW)</span>
-                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words">
-                  {summary ? `${summary.otd_raw_pct}%` : '0%'}
-                </p>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
-                  {summary?.total_ontime ?? 0} ontime dari {summary?.total_trip ?? 0} trip
-                </p>
-              </div>
-
-              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
-                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
-                  <span>OTD ADJUSTED &amp; IN-FULL</span>
-                  <Award className="w-4 h-4 text-blue-600 shrink-0" />
-                </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-blue-700 break-words">
-                  {summary ? `${summary.otd_adjusted_pct}%` : '0%'}
-                </p>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
-                  In-Full: {summary ? `${summary.in_full_pct}%` : '0%'} &bull; Non-Driver Fault:{' '}
-                  {summary?.non_driver_fault ?? 0}
-                </p>
-              </div>
-
-              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
-                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
-                  <span>DRIVER FAULT &amp; STATUS</span>
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-                </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-red-600 break-words">
-                  {summary?.driver_fault ?? 0} Kasus
-                </p>
-                <div className="mt-1.5">
-                  <span
-                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${escalation.color}`}
-                  >
-                    {escalation.label}
-                  </span>
-                </div>
-              </div>
-
-              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
-                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
-                  <span>ESTIMASI PENCAIRAN (TGL {rules.policy.payout_day})</span>
-                  <Wallet className="w-4 h-4 text-emerald-600 shrink-0" />
-                </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-emerald-700 break-words">
-                  {formatRupiah(payout)}
-                </p>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-1 break-words">
-                  Saldo Net:{' '}
-                  <span className={netSaldo < 0 ? 'text-red-600 font-semibold' : 'font-semibold'}>
-                    {formatRupiah(netSaldo)}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {myRank && (
-              <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 dark:border dark:border-slate-700">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-lg bg-amber-500/20 text-amber-300">
-                    <Trophy className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-300">Peringkat Anda Bulan Ini</p>
-                    <p className="text-sm sm:text-base font-bold">
-                      Peringkat #{myRank.rank} dari {myRank.total} driver
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('leaderboard')}
-                  className="text-xs font-medium bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg"
+                  className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${escalation.color}`}
                 >
-                  Lihat Peringkat Lengkap
-                </button>
+                  {escalation.label}
+                </span>
               </div>
-            )}
+            </div>
+
+            <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-emerald-600 shadow-sm min-w-0">
+              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+                <span>ESTIMASI PENCAIRAN (TGL {rules.policy.payout_day})</span>
+                <Wallet className="w-4 h-4 text-emerald-600 shrink-0" />
+              </div>
+              <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-emerald-700 break-words tabular-nums">
+                {formatRupiah(payout)}
+              </p>
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-1 break-words">
+                Saldo Net:{' '}
+                <span className={netSaldo < 0 ? 'text-red-600 font-semibold' : 'font-semibold'}>
+                  {formatRupiah(netSaldo)}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {myRank && (
+            <div className="bg-white border border-slate-200 border-l-4 border-l-red-600 rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-red-50 text-red-600 border border-red-100">
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs text-slate-500 font-medium">Peringkat Anda Bulan Ini</p>
+                  <p className="text-sm sm:text-base font-bold text-slate-900 tabular-nums">
+                    Peringkat #{myRank.rank} dari {myRank.total} driver
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('leaderboard')}
+                className="text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-lg transition"
+              >
+                Lihat Peringkat Lengkap
+              </button>
+            </div>
+          )}
 
             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
               <div className="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -1525,9 +1488,8 @@ export default function DriverPortalPage() {
               </div>
             </div>
           </div>
-        )}
-      </main>
-    </div>
+      )}
+    </DashboardShell>
   );
 }
 

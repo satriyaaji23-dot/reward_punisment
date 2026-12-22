@@ -1,0 +1,253 @@
+'use client';
+
+import { useState, type ComponentType, type ReactNode } from 'react';
+import { LogOut, Menu, Truck, X } from 'lucide-react';
+import ThemeToggle from '@/components/ThemeToggle';
+import NotificationBell from '@/components/NotificationBell';
+
+export interface ShellNavItem {
+  id: string;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+  badge?: number;
+}
+
+interface DashboardShellProps {
+  portalLabel: string;
+  appTitle: string;
+  pageTitle: string;
+  pageSubtitle?: string;
+  userName: string;
+  userSubtext?: string;
+  navItems: ShellNavItem[];
+  activeTab: string;
+  onSelectTab: (id: string) => void;
+  realtimeConnected: boolean;
+  headerActions?: ReactNode;
+  onNavigateShipment?: (shipmentId: string) => void;
+  onSignOut: () => void;
+  children: ReactNode;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SL';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+export default function DashboardShell({
+  portalLabel,
+  appTitle,
+  pageTitle,
+  pageSubtitle,
+  userName,
+  userSubtext,
+  navItems,
+  activeTab,
+  onSelectTab,
+  realtimeConnected,
+  headerActions,
+  onNavigateShipment,
+  onSignOut,
+  children,
+}: DashboardShellProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const initials = getInitials(userName);
+
+  function handleSelect(id: string) {
+    onSelectTab(id);
+    setDrawerOpen(false);
+  }
+
+  const sidebarContent = (isMobile: boolean) => (
+    <div className="flex flex-col h-full bg-white dark:bg-[#131c2e] text-slate-800 dark:text-slate-100">
+      {/* Corporate Red Brand Header */}
+      <div className="bg-red-700 dark:bg-red-800 text-white px-4 py-4 flex items-center justify-between gap-2 border-b border-red-800/60 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-white text-red-700 flex items-center justify-center shrink-0 shadow-sm">
+            <Truck className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-wider font-bold text-red-100 leading-tight truncate">
+              PT SILOG
+            </p>
+            <p className="text-sm font-bold text-white leading-tight truncate">{portalLabel}</p>
+          </div>
+        </div>
+        {isMobile && (
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+            aria-label="Tutup menu"
+            className="p-1.5 rounded-lg text-red-100 hover:text-white hover:bg-red-800/60 transition"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
+      </div>
+
+      {/* App Title Context Strip */}
+      <div className="px-4 py-2.5 border-b border-slate-200 dark:border-[#2e4161] bg-slate-50/80 dark:bg-[#1b273d]">
+        <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">
+          {appTitle}
+        </p>
+      </div>
+
+      {/* Navigation */}
+      <nav aria-label="Menu Utama" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          Menu Navigasi
+        </p>
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleSelect(item.id)}
+              className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm rounded-lg border-l-[3px] transition text-left ${
+                isActive
+                  ? 'border-red-600 bg-red-50 text-red-700 font-semibold dark:bg-red-950/60 dark:text-red-300 dark:border-red-500'
+                  : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${
+                    isActive
+                      ? 'text-red-600 dark:text-red-400'
+                      : 'text-slate-400 dark:text-slate-400'
+                  }`}
+                />
+                <span className="truncate">{item.label}</span>
+              </span>
+              {item.badge ? (
+                <span className="px-1.5 py-0.5 min-w-[20px] text-center rounded-full bg-red-600 text-white text-[10px] font-bold leading-none shrink-0">
+                  {item.badge > 99 ? '99+' : item.badge}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Sidebar Footer: Profile & Logout */}
+      <div className="p-3.5 border-t border-slate-200 dark:border-[#2e4161] bg-slate-50/70 dark:bg-[#1b273d] shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-full bg-red-100 text-red-700 dark:bg-red-950/80 dark:text-red-300 border border-red-200 dark:border-red-800/60 flex items-center justify-center text-xs font-bold shrink-0">
+            {initials}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+              {userName}
+            </p>
+            {userSubtext && (
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {userSubtext}
+              </p>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 dark:hover:bg-red-950/50 dark:hover:text-red-300 transition"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Keluar
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex overflow-x-clip">
+      {/* Desktop Persistent Sidebar */}
+      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 dark:border-[#2e4161] sticky top-0 h-screen">
+        {sidebarContent(false)}
+      </aside>
+
+      {/* Mobile Drawer Backdrop */}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Slide-Over Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r border-slate-200 dark:border-[#2e4161] shadow-2xl transform transition-transform duration-200 ease-out lg:hidden ${
+          drawerOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {sidebarContent(true)}
+      </aside>
+
+      {/* Main Column */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Sticky White Top Bar */}
+        <header className="sticky top-0 z-30 bg-white dark:bg-[#131c2e] border-b border-slate-200 dark:border-[#2e4161]">
+          <div className="h-[3px] w-full bg-red-600 lg:hidden" />
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            {/* Left: Mobile Menu + Page Title */}
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Buka menu navigasi"
+                className="lg:hidden p-2 -ml-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition shrink-0"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                    {pageTitle}
+                  </h1>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 border ${
+                      realtimeConnected
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                        : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        realtimeConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                      }`}
+                    />
+                    {realtimeConnected ? 'Live' : 'Connecting'}
+                  </span>
+                </div>
+                {pageSubtitle && (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {pageSubtitle}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Right: Filters, Actions, Theme & Notifications */}
+            <div className="w-full md:w-auto flex flex-wrap items-center justify-end gap-2 text-xs sm:text-sm">
+              {headerActions}
+              <div className="flex items-center gap-2 ml-auto md:ml-0">
+                <ThemeToggle />
+                <NotificationBell onNavigateShipment={onNavigateShipment} />
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Page Body */}
+        <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

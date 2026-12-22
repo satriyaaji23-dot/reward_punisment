@@ -25,18 +25,17 @@ import {
   AlertTriangle,
   Users,
   Megaphone,
-  LogOut,
   Check,
   X,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthGate';
+import DashboardShell, { type ShellNavItem } from '@/components/DashboardShell';
 import ExcelUploader from '@/components/ExcelUploader';
 import AccountManager from '@/components/AccountManager';
-import NotificationBell from '@/components/NotificationBell';
 import BroadcastModal from '@/components/BroadcastModal';
 import RulesManager from '@/components/RulesManager';
-import ThemeToggle, { useTheme } from '@/components/ThemeToggle';
+import { useTheme } from '@/components/ThemeToggle';
 import {
   calculateFinalPayout,
   calculateShipmentRP,
@@ -448,41 +447,71 @@ export default function ControlTowerDashboard() {
     URL.revokeObjectURL(url);
   }
 
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-clip">
-      {/* Header */}
-      <header className="bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[11px] sm:text-xs uppercase tracking-wider text-red-400 font-semibold">
-                PT Semen Indonesia Logistik &bull; Departemen Control Tower
-              </p>
-              <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                  realtimeConnected
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                    : 'bg-slate-800 text-slate-400 border border-slate-700'
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    realtimeConnected ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
-                  }`}
-                />
-                {realtimeConnected ? 'Live' : 'Connecting'}
-              </span>
-            </div>
-            <h1 className="text-base sm:text-xl font-bold">
-              Sistem Reward &amp; Punishment OTIF Non-Semen
-            </h1>
-          </div>
+  const adminNavItems: ShellNavItem[] = [
+    { id: 'overview', label: 'Overview OTIF', icon: Truck },
+    {
+      id: 'verifikasi',
+      label: 'Verifikasi RCA',
+      icon: ShieldCheck,
+      badge: submittedPendingCount,
+    },
+    { id: 'leaderboard', label: 'Leaderboard & R&P', icon: Wallet },
+    { id: 'import', label: 'Import Excel', icon: Upload },
+    { id: 'akun', label: 'Kelola Akun', icon: Users },
+    { id: 'aturan', label: 'Aturan & Tarif', icon: BookOpen },
+  ];
 
-          <div className="w-full lg:w-auto flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+  const pageMeta: Record<Tab, { title: string; subtitle: string }> = {
+    overview: {
+      title: 'Overview OTIF',
+      subtitle: 'Ringkasan performa ketepatan waktu & pencairan R&P Non-Semen',
+    },
+    verifikasi: {
+      title: 'Verifikasi RCA (Tim Control Tower)',
+      subtitle: 'Tinjau pengajuan keterlambatan driver dan validasi bukti lapangan',
+    },
+    leaderboard: {
+      title: 'Leaderboard & R&P (Tim MD)',
+      subtitle: 'Peringkat driver, saldo net, estimasi pencairan, dan status eskalasi',
+    },
+    import: {
+      title: 'Import Data Excel',
+      subtitle: 'Unggah file OTIF Non-Semen untuk memperbarui data bulan berjalan',
+    },
+    akun: {
+      title: 'Kelola Akun Pengguna',
+      subtitle: 'Atur akun Admin Control Tower dan akun Portal Driver',
+    },
+    aturan: {
+      title: 'Aturan & Tarif R&P',
+      subtitle: 'Konfigurasi tarif Slide 7, kategori RCA, dan kebijakan eskalasi',
+    },
+  };
+
+  return (
+    <>
+      <DashboardShell
+        portalLabel="Control Tower"
+        appTitle="OTIF Reward & Punishment Non-Semen"
+        pageTitle={pageMeta[activeTab].title}
+        pageSubtitle={pageMeta[activeTab].subtitle}
+        userName={profile.full_name}
+        userSubtext="Admin Control Tower"
+        navItems={adminNavItems}
+        activeTab={activeTab}
+        onSelectTab={(id) => setActiveTab(id as Tab)}
+        realtimeConnected={realtimeConnected}
+        onNavigateShipment={() => {
+          setActiveTab('verifikasi');
+          setFilterVerif('SUBMITTED');
+        }}
+        onSignOut={signOut}
+        headerActions={
+          <>
             <select
               value={selectedPeriode}
               onChange={(e) => setSelectedPeriode(e.target.value)}
-              className="flex-1 sm:flex-none min-w-[140px] bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+              className="flex-1 sm:flex-none min-w-[140px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
             >
               {periodes.length === 0 && <option value="">Belum ada bulan</option>}
               {periodes.map((p) => (
@@ -495,7 +524,7 @@ export default function ControlTowerDashboard() {
             <select
               value={filterArmada}
               onChange={(e) => setFilterArmada(e.target.value as 'ALL' | 'INTERNAL' | 'MITRA')}
-              className="flex-1 sm:flex-none min-w-[140px] bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-white"
+              className="flex-1 sm:flex-none min-w-[136px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
             >
               <option value="ALL">Semua Armada</option>
               <option value="INTERNAL">Internal PT SILOG</option>
@@ -505,76 +534,14 @@ export default function ControlTowerDashboard() {
             <button
               type="button"
               onClick={() => setBroadcastOpen(true)}
-              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-medium"
+              className="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg px-3 py-1.5 font-semibold shadow-sm transition shrink-0"
             >
-              <Megaphone className="w-3.5 h-3.5 text-amber-400" />
+              <Megaphone className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Pengumuman</span>
             </button>
-
-            <ThemeToggle />
-
-            <NotificationBell
-              onNavigateShipment={() => {
-                setActiveTab('verifikasi');
-                setFilterVerif('SUBMITTED');
-              }}
-            />
-
-            <div className="flex items-center gap-2 sm:pl-2 sm:border-l sm:border-slate-700">
-              <span className="text-xs text-slate-300 hidden md:inline">{profile.full_name}</span>
-              <button
-                type="button"
-                onClick={signOut}
-                title="Keluar"
-                className="flex items-center gap-1 bg-slate-800 hover:bg-red-700 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 hover:text-white transition"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Keluar</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar gap-4 sm:gap-5 text-xs sm:text-sm font-medium border-t border-slate-800">
-          {[
-            { id: 'overview', label: 'Overview OTIF', icon: Truck },
-            {
-              id: 'verifikasi',
-              label: 'Verifikasi RCA (Tim CT)',
-              icon: ShieldCheck,
-              badge: submittedPendingCount,
-            },
-            { id: 'leaderboard', label: 'Leaderboard & R&P (Tim MD)', icon: Wallet },
-            { id: 'import', label: 'Import Excel', icon: Upload },
-            { id: 'akun', label: 'Kelola Akun', icon: Users },
-            { id: 'aturan', label: 'Aturan & Tarif', icon: BookOpen },
-          ].map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id as Tab)}
-                className={`flex items-center gap-2 py-3 border-b-2 whitespace-nowrap transition ${
-                  activeTab === t.id
-                    ? 'border-red-500 text-white'
-                    : 'border-transparent text-slate-400 hover:text-white'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {t.label}
-                {t.badge ? (
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none">
-                    {t.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          </>
+        }
+      >
         {!isSupabaseConfigured && (
           <div className="flex items-start gap-3 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-4 text-sm">
             <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" />
@@ -591,7 +558,7 @@ export default function ControlTowerDashboard() {
 
         {loading && (
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <RefreshCw className="w-4 h-4 animate-spin" /> Memuat data bulan...
+            <RefreshCw className="w-4 h-4 animate-spin text-red-600" /> Memuat data bulan...
           </div>
         )}
 
@@ -599,24 +566,26 @@ export default function ControlTowerDashboard() {
         {activeTab === 'overview' && (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
+              <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-emerald-600 shadow-sm min-w-0">
                 <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                   <span>OTIF KIRIM (ON TIME)</span>
                   <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words">{kpi.otdPct}%</p>
+                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words tabular-nums">
+                  {kpi.otdPct}%
+                </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                   {kpi.totalTrip.toLocaleString('id-ID')} trip &bull; In-Full {kpi.inFullPct}% &bull; True OTIF{' '}
                   {kpi.trueOtifPct}%
                 </p>
               </div>
 
-              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
+              <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-red-600 shadow-sm min-w-0">
                 <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                   <span>KASUS DRIVER FAULT</span>
                   <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
                 </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-red-600 break-words">
+                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-red-600 break-words tabular-nums">
                   {kpi.totalDriverFault.toLocaleString('id-ID')}
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
@@ -627,12 +596,12 @@ export default function ControlTowerDashboard() {
                 </p>
               </div>
 
-              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
+              <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-slate-800 dark:border-t-slate-400 shadow-sm min-w-0">
                 <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                   <span>ESTIMASI PENCAIRAN (TGL {rules.policy.payout_day})</span>
-                  <Wallet className="w-4 h-4 text-blue-600 shrink-0" />
+                  <Wallet className="w-4 h-4 text-red-600 shrink-0" />
                 </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-blue-700 break-words">
+                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-slate-900 break-words tabular-nums">
                   {formatRupiah(kpi.totalPayout)}
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
@@ -642,12 +611,12 @@ export default function ControlTowerDashboard() {
                 </p>
               </div>
 
-              <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm min-w-0">
+              <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-amber-500 shadow-sm min-w-0">
                 <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                   <span>DRIVER SALDO NEGATIF</span>
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                 </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-amber-700 break-words">
+                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-amber-700 break-words tabular-nums">
                   {kpi.negDrivers} Driver
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
@@ -708,7 +677,7 @@ export default function ControlTowerDashboard() {
                               : undefined
                           }
                         />
-                        <Bar dataKey="otdPct" name="OTD (%)" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="otdPct" name="OTD (%)" fill="#dc2626" radius={[5, 5, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -1411,9 +1380,9 @@ export default function ControlTowerDashboard() {
             }}
           />
         )}
-      </main>
+      </DashboardShell>
 
       <BroadcastModal open={broadcastOpen} onClose={() => setBroadcastOpen(false)} />
-    </div>
+    </>
   );
 }
