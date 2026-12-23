@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, type ComponentType, type ReactNode } from 'react';
-import { LogOut, Menu, Truck, X } from 'lucide-react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, Truck, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import NotificationBell from '@/components/NotificationBell';
+
+const SIDEBAR_STORAGE_KEY = 'otif-sidebar-open';
 
 export interface ShellNavItem {
   id: string;
@@ -53,6 +55,30 @@ export default function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+      if (saved === 'false') {
+        setDesktopSidebarOpen(false);
+      }
+    } catch {
+      // Abaikan jika localStorage tidak tersedia
+    }
+  }, []);
+
+  function toggleDesktopSidebar() {
+    setDesktopSidebarOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // Abaikan jika localStorage tidak tersedia
+      }
+      return next;
+    });
+  }
 
   const initials = getInitials(userName);
 
@@ -62,7 +88,7 @@ export default function DashboardShell({
   }
 
   const sidebarContent = (isMobile: boolean) => (
-    <div className="flex flex-col h-full bg-white dark:bg-[#131c2e] text-slate-800 dark:text-slate-100">
+    <div className="flex flex-col h-full w-64 max-w-full bg-white dark:bg-[#131c2e] text-slate-800 dark:text-slate-100">
       {/* Corporate Red Brand Header */}
       <div className="bg-red-700 dark:bg-red-800 text-white px-4 py-4 flex items-center justify-between gap-2 border-b border-red-800/60 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -76,7 +102,7 @@ export default function DashboardShell({
             <p className="text-sm font-bold text-white leading-tight truncate">{portalLabel}</p>
           </div>
         </div>
-        {isMobile && (
+        {isMobile ? (
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
@@ -84,6 +110,16 @@ export default function DashboardShell({
             className="p-1.5 rounded-lg text-red-100 hover:text-white hover:bg-red-800/60 transition"
           >
             <X className="w-5 h-5" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={toggleDesktopSidebar}
+            title="Sembunyikan sidebar"
+            aria-label="Sembunyikan sidebar"
+            className="p-1.5 rounded-lg text-red-100 hover:text-white hover:bg-red-800/60 transition"
+          >
+            <PanelLeftClose className="w-4 h-4" />
           </button>
         )}
       </div>
@@ -165,8 +201,15 @@ export default function DashboardShell({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex overflow-x-clip">
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 dark:border-[#2e4161] sticky top-0 h-screen">
+      {/* Desktop Collapsible Sidebar */}
+      <aside
+        aria-hidden={!desktopSidebarOpen}
+        className={`hidden lg:block shrink-0 sticky top-0 h-screen overflow-hidden transition-[width] duration-200 ease-out ${
+          desktopSidebarOpen
+            ? 'w-64 border-r border-slate-200 dark:border-[#2e4161]'
+            : 'w-0 border-r-0'
+        }`}
+      >
         {sidebarContent(false)}
       </aside>
 
@@ -181,7 +224,7 @@ export default function DashboardShell({
 
       {/* Mobile Slide-Over Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r border-slate-200 dark:border-[#2e4161] shadow-2xl transform transition-transform duration-200 ease-out lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 max-w-[85vw] border-r border-slate-200 dark:border-[#2e4161] shadow-2xl transform transition-transform duration-200 ease-out lg:hidden ${
           drawerOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -192,10 +235,11 @@ export default function DashboardShell({
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky White Top Bar */}
         <header className="sticky top-0 z-30 bg-white dark:bg-[#131c2e] border-b border-slate-200 dark:border-[#2e4161]">
-          <div className="h-[3px] w-full bg-red-600 lg:hidden" />
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-            {/* Left: Mobile Menu + Page Title */}
+          <div className={`h-[3px] w-full bg-red-600 ${desktopSidebarOpen ? 'lg:hidden' : ''}`} />
+          <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            {/* Left: Sidebar Toggle + Page Title */}
             <div className="flex items-center gap-3 min-w-0">
+              {/* Mobile drawer button */}
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
@@ -204,6 +248,22 @@ export default function DashboardShell({
               >
                 <Menu className="w-5 h-5" />
               </button>
+
+              {/* Desktop sidebar toggle button */}
+              <button
+                type="button"
+                onClick={toggleDesktopSidebar}
+                title={desktopSidebarOpen ? 'Sembunyikan menu samping (tampilan penuh)' : 'Tampilkan menu samping'}
+                aria-label={desktopSidebarOpen ? 'Sembunyikan menu samping' : 'Tampilkan menu samping'}
+                className="hidden lg:inline-flex items-center justify-center p-2 -ml-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 dark:hover:bg-slate-700 transition shrink-0"
+              >
+                {desktopSidebarOpen ? (
+                  <PanelLeftClose className="w-4 h-4" />
+                ) : (
+                  <PanelLeftOpen className="w-4 h-4 text-red-600 dark:text-red-400" />
+                )}
+              </button>
+
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
@@ -244,7 +304,7 @@ export default function DashboardShell({
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+        <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
           {children}
         </main>
       </div>
