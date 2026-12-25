@@ -508,7 +508,7 @@ export default function ControlTowerDashboard() {
         onSignOut={signOut}
         headerActions={
           <>
-            <select
+            <select aria-label="Bulan pengiriman"
               value={selectedPeriode}
               onChange={(e) => setSelectedPeriode(e.target.value)}
               className="flex-1 sm:flex-none min-w-[140px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
@@ -521,7 +521,7 @@ export default function ControlTowerDashboard() {
               ))}
             </select>
 
-            <select
+            <select aria-label="Jenis armada"
               value={filterArmada}
               onChange={(e) => setFilterArmada(e.target.value as 'ALL' | 'INTERNAL' | 'MITRA')}
               className="flex-1 sm:flex-none min-w-[136px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
@@ -533,7 +533,7 @@ export default function ControlTowerDashboard() {
 
             <button
               type="button"
-              onClick={() => setBroadcastOpen(true)}
+              aria-label="Buat pengumuman" onClick={() => setBroadcastOpen(true)}
               className="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg px-3 py-1.5 font-semibold shadow-sm transition shrink-0"
             >
               <Megaphone className="w-3.5 h-3.5" />
@@ -565,7 +565,7 @@ export default function ControlTowerDashboard() {
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (
           <>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="metrics grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
               <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-emerald-600 shadow-sm min-w-0">
                 <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                   <span>OTIF KIRIM (ON TIME)</span>

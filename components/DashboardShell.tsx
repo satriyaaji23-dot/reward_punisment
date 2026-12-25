@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
-import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, Truck, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { LogOut, Menu, Truck, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import NotificationBell from '@/components/NotificationBell';
 
@@ -80,6 +80,21 @@ export default function DashboardShell({
     });
   }
 
+  const drawer = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const panel = drawer.current;
+    if (!drawerOpen || !panel) return;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const close = () => panel.close();
+    panel.showModal();
+    desktop.addEventListener('change', close);
+    return () => {
+      desktop.removeEventListener('change', close);
+      panel.close();
+    };
+  }, [drawerOpen]);
+
   const initials = getInitials(userName);
 
   function handleSelect(id: string) {
@@ -90,9 +105,9 @@ export default function DashboardShell({
   const sidebarContent = (isMobile: boolean) => (
     <div className="flex flex-col h-full w-64 max-w-full bg-white dark:bg-[#131c2e] text-slate-800 dark:text-slate-100">
       {/* Corporate Red Brand Header */}
-      <div className="bg-red-700 dark:bg-red-800 text-white px-4 py-4 flex items-center justify-between gap-2 border-b border-red-800/60 shrink-0">
+      <div className="login-brand text-white px-4 py-4 flex items-center justify-between gap-2 border-b border-red-800/60 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-white text-red-700 flex items-center justify-center shrink-0 shadow-sm">
+          <div className="w-9 h-9 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0 shadow-sm">
             <Truck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -102,26 +117,15 @@ export default function DashboardShell({
             <p className="text-sm font-bold text-white leading-tight truncate">{portalLabel}</p>
           </div>
         </div>
-        {isMobile ? (
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(false)}
-            aria-label="Tutup menu"
-            className="p-1.5 rounded-lg text-red-100 hover:text-white hover:bg-red-800/60 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={toggleDesktopSidebar}
-            title="Sembunyikan sidebar"
-            aria-label="Sembunyikan sidebar"
-            className="p-1.5 rounded-lg text-red-100 hover:text-white hover:bg-red-800/60 transition"
-          >
-            <PanelLeftClose className="w-4 h-4" />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => (isMobile ? setDrawerOpen(false) : toggleDesktopSidebar())}
+          title="Sembunyikan menu"
+          aria-label="Sembunyikan menu"
+          className="p-2 rounded-lg text-red-100 hover:text-white hover:bg-red-800/60 transition"
+        >
+          <X className="w-5 h-5" />
+        </button>
       </div>
 
       {/* App Title Context Strip */}
@@ -141,10 +145,10 @@ export default function DashboardShell({
           const isActive = activeTab === item.id;
           return (
             <button
-              key={item.id}
+              key={item.id} aria-current={isActive ? 'page' : undefined}
               type="button"
               onClick={() => handleSelect(item.id)}
-              className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm rounded-lg border-l-[3px] transition text-left ${
+              className={`w-full flex items-center justify-between gap-2.5 px-3 py-3 text-sm rounded-lg border-l-[3px] transition text-left ${
                 isActive
                   ? 'border-red-600 bg-red-50 text-red-700 font-semibold dark:bg-red-950/60 dark:text-red-300 dark:border-red-500'
                   : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white'
@@ -190,7 +194,7 @@ export default function DashboardShell({
         <button
           type="button"
           onClick={onSignOut}
-          className="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 dark:hover:bg-red-950/50 dark:hover:text-red-300 transition"
+          className="mt-3 min-h-10 w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 dark:hover:bg-red-950/50 dark:hover:text-red-300 transition"
         >
           <LogOut className="w-3.5 h-3.5" />
           Keluar
@@ -210,31 +214,25 @@ export default function DashboardShell({
             : 'w-0 border-r-0'
         }`}
       >
-        {sidebarContent(false)}
+        {desktopSidebarOpen && sidebarContent(false)}
       </aside>
 
-      {/* Mobile Drawer Backdrop */}
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] lg:hidden"
-          onClick={() => setDrawerOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Mobile Slide-Over Sidebar */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 max-w-[85vw] border-r border-slate-200 dark:border-[#2e4161] shadow-2xl transform transition-transform duration-200 ease-out lg:hidden ${
-          drawerOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+      <dialog
+        ref={drawer}
+        aria-label="Menu utama"
+        onClose={() => setDrawerOpen(false)}
+        onClick={event => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-64 max-w-[90vw] backdrop:bg-slate-950/50"
       >
         {sidebarContent(true)}
-      </aside>
+      </dialog>
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky White Top Bar */}
-        <header className="sticky top-0 z-30 bg-white dark:bg-[#131c2e] border-b border-slate-200 dark:border-[#2e4161]">
+        <header className="md:sticky top-0 z-30 bg-white dark:bg-[#131c2e] border-b border-slate-200 dark:border-[#2e4161]">
           <div className={`h-[3px] w-full bg-red-600 ${desktopSidebarOpen ? 'lg:hidden' : ''}`} />
           <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
             {/* Left: Sidebar Toggle + Page Title */}
@@ -255,18 +253,18 @@ export default function DashboardShell({
                 onClick={toggleDesktopSidebar}
                 title={desktopSidebarOpen ? 'Sembunyikan menu samping (tampilan penuh)' : 'Tampilkan menu samping'}
                 aria-label={desktopSidebarOpen ? 'Sembunyikan menu samping' : 'Tampilkan menu samping'}
-                className="hidden lg:inline-flex items-center justify-center p-2 -ml-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 dark:hover:bg-slate-700 transition shrink-0"
+                className={`hidden lg:inline-flex items-center justify-center p-2 -ml-1 rounded-lg border transition shrink-0 ${
+                  desktopSidebarOpen
+                    ? 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 dark:hover:bg-slate-700'
+                    : 'border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950'
+                }`}
               >
-                {desktopSidebarOpen ? (
-                  <PanelLeftClose className="w-4 h-4" />
-                ) : (
-                  <PanelLeftOpen className="w-4 h-4 text-red-600 dark:text-red-400" />
-                )}
+                <Menu className="w-5 h-5" />
               </button>
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                  <h1 className="text-base sm:text-xl tracking-tight font-bold text-slate-900 dark:text-white">
                     {pageTitle}
                   </h1>
                   <span
@@ -281,7 +279,7 @@ export default function DashboardShell({
                         realtimeConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
                       }`}
                     />
-                    {realtimeConnected ? 'Live' : 'Connecting'}
+                    {realtimeConnected ? 'Aktif' : 'Menghubungkan'}
                   </span>
                 </div>
                 {pageSubtitle && (
@@ -293,7 +291,7 @@ export default function DashboardShell({
             </div>
 
             {/* Right: Filters, Actions, Theme & Notifications */}
-            <div className="w-full md:w-auto flex flex-wrap items-center justify-end gap-2 text-xs sm:text-sm">
+            <div className="dashboard-actions w-full xl:w-auto max-w-full flex flex-wrap items-center justify-end gap-2 text-xs sm:text-sm">
               {headerActions}
               <div className="flex items-center gap-2 ml-auto md:ml-0">
                 <ThemeToggle />
@@ -304,7 +302,7 @@ export default function DashboardShell({
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+        <main className="flex-1 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
           {children}
         </main>
       </div>

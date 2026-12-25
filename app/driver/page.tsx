@@ -506,7 +506,7 @@ export default function DriverPortalPage() {
       }}
       onSignOut={signOut}
       headerActions={
-        <select
+        <select aria-label="Bulan pengiriman"
           value={selectedPeriode}
           onChange={(e) => setSelectedPeriode(e.target.value)}
           className="flex-1 sm:flex-none min-w-[140px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
@@ -529,7 +529,7 @@ export default function DriverPortalPage() {
       {/* TAB 1: RINGKASAN & TRIP */}
       {activeTab === 'ringkasan' && (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="metrics grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
             <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-emerald-600 shadow-sm min-w-0">
               <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
                 <span>OTIF KIRIM (RAW)</span>

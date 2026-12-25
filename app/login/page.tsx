@@ -2,18 +2,15 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Eye, EyeOff, Loader2, LogIn, ShieldCheck, Truck, AlertTriangle } from 'lucide-react';
+import { Eye, EyeOff, Loader2, LogIn, Truck, AlertTriangle } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { fetchOwnProfile } from '@/components/AuthGate';
 import ThemeToggle from '@/components/ThemeToggle';
 import { homePathForRole, normalizeUsername, usernameToEmail } from '@/lib/auth';
 
-type Mode = 'driver' | 'admin';
-
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [mode, setMode] = useState<Mode>('driver');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -75,7 +72,6 @@ function LoginForm() {
       setError('Akun Anda tidak aktif atau belum terhubung. Hubungi admin Control Tower.');
       return;
     }
-    // Tab hanya penanda visual; user selalu diarahkan ke portal sesuai role-nya.
     router.replace(homePathForRole(profile.role));
   }
 
@@ -88,135 +84,66 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#090e1a] grid grid-cols-1 lg:grid-cols-12 transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#090e1a] grid grid-rows-[auto_1fr] lg:grid-rows-1 grid-cols-1 lg:grid-cols-12 transition-colors">
       <ThemeToggle variant="floating" />
 
-      {/* Left Corporate Red Brand Panel */}
-      <aside className="lg:col-span-5 bg-red-700 dark:bg-red-900 text-white px-6 py-8 sm:px-10 lg:px-12 lg:py-14 flex flex-col justify-between relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-10"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
-          }}
-        />
-
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-white text-red-700 flex items-center justify-center shadow-sm shrink-0">
-            <Truck className="w-5 h-5" />
+      <aside className="login-brand lg:col-span-6 text-white px-6 py-6 sm:px-12 lg:p-14 flex flex-col justify-between gap-10 overflow-hidden">
+        <div className="flex items-center gap-3 pr-12">
+          <Truck className="w-9 h-9 shrink-0" />
+          <div>
+            <p className="font-black tracking-widest text-xl">SILOG</p>
+            <p className="text-xs text-red-100">PT Semen Indonesia Logistik</p>
+          </div>
+        </div>
+        <div className="hidden lg:block">
+          <p className="text-xs uppercase tracking-[0.2em] font-semibold text-red-100">Control Tower / Non-Semen</p>
+          <h1 className="mt-5 text-5xl xl:text-6xl tracking-tight font-bold leading-tight">Reward &amp;<br />Punishment OTIF</h1>
+          <p className="mt-5 text-red-50 max-w-md leading-relaxed">Pantau ketepatan pengiriman, tindak lanjuti keterlambatan, dan cek insentif bulanan dalam satu portal.</p>
+          <svg viewBox="0 0 540 160" className="mt-10 w-full max-w-xl" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+            <path opacity=".3" d="M0 135H540M0 112h106M45 91h61M76 70h30M425 135V65l50-28 50 28v70M445 135V81h60v54M445 94h60m-60 13h60m-60 13h60"/>
+            <path fill="white" fillOpacity=".09" d="M120 112V30h195v82zM324 112V57h47l27 39v16z"/>
+            <path d="M340 68h25l15 22h-40zM125 121h20m66 0h132m30 0h29v-9H117v9h8"/>
+            <path strokeWidth="4" d="M145 56h73m-82 11h64m-48 11h32"/>
+            {[160,195,358].map(x => <g key={x}><circle cx={x} cy="121" r="14"/><circle cx={x} cy="121" r="5"/></g>)}
+          </svg>
+        </div>
+        <p className="hidden lg:block text-xs text-red-100">Departemen Control Tower</p>
+      </aside>
+      <main className="lg:col-span-6 flex items-center justify-center p-5 sm:p-10">
+        <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-900/5 p-6 sm:p-10">
+          <div className="mb-7">
+            <p className="text-xs uppercase tracking-widest text-red-700 font-bold">Portal OTIF</p>
+            <h2 className="mt-2 text-3xl tracking-tight font-bold text-slate-900">Selamat datang</h2>
+            <p className="text-sm text-slate-500 mt-2">Masuk dengan akun driver atau admin Anda.</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wider font-bold text-red-100">
-              PT Semen Indonesia Logistik
-            </p>
-            <p className="text-sm font-semibold text-white">Departemen Control Tower</p>
-          </div>
-        </div>
-
-        <div className="relative z-10 my-8 lg:my-0 space-y-4">
-          <div className="inline-block px-2.5 py-1 rounded bg-red-800/80 border border-red-500/40 text-[11px] font-semibold uppercase tracking-wider text-red-100">
-            Operasional Non-Semen
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold leading-tight">
-            Sistem Reward &amp; Punishment OTIF
-          </h1>
-          <p className="text-sm text-red-100 leading-relaxed max-w-md">
-            Portal terpadu untuk pemantauan ketepatan waktu pengiriman, verifikasi RCA keterlambatan,
-            dan perhitungan insentif bulanan armada Internal maupun Mitra.
-          </p>
-
-          <div className="hidden lg:grid grid-cols-1 gap-2.5 pt-4 border-t border-red-600/70 text-xs text-red-100">
-            <div className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-              <span>Rekapitulasi bulanan dengan jadwal pencairan tanggal 21</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-              <span>Pengajuan RCA &amp; bukti lapangan terhubung langsung ke Control Tower</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-              <span>Standar tarif Slide 7 dan mekanisme Zero-Floor transparan</span>
-            </div>
-          </div>
-        </div>
-
-        <p className="relative z-10 hidden lg:block text-[11px] text-red-200/90">
-          &copy; {new Date().getFullYear()} PT Semen Indonesia Logistik &bull; Internal Operations
-        </p>
-      </aside>
-
-      {/* Right White Login Form Panel */}
-      <div className="lg:col-span-7 flex items-center justify-center p-5 sm:p-8 lg:p-12">
-        <div className="w-full max-w-md">
-          <div className="mb-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-              Masuk ke Portal
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Pilih peran Anda lalu masukkan username dan password.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 dark:border-[#2e4161] overflow-hidden">
-            <div className="grid grid-cols-2 text-xs sm:text-sm font-semibold border-b border-slate-200 dark:border-[#2e4161] bg-slate-50 dark:bg-[#1b273d]">
-              {(
-                [
-                  { id: 'driver', label: 'Driver', icon: Truck },
-                  { id: 'admin', label: 'Admin / Control Tower', icon: ShieldCheck },
-                ] as const
-              ).map((t) => {
-                const Icon = t.icon;
-                const active = mode === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setMode(t.id)}
-                    className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-3.5 border-b-2 transition ${
-                      active
-                        ? 'border-red-600 text-red-700 bg-white dark:bg-[#131c2e] dark:text-red-300'
-                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  {mode === 'driver' ? 'Username Driver' : 'Username Admin'}
-                </label>
+                <label htmlFor="username" className="block text-sm font-semibold text-slate-700 mb-2">Username</label>
                 <input
                   type="text"
                   autoComplete="username"
                   autoCapitalize="none"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder={mode === 'driver' ? 'mis. budi.santoso' : 'mis. admin'}
-                  className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-600"
+                  id="username" required placeholder="Masukkan username"
+                  className="w-full border border-slate-300 rounded-lg px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-600"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                <label htmlFor="password" className="block text-sm font-semibold text-slate-700 mb-1.5">Kata sandi</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
+                    id="password" required placeholder="Masukkan kata sandi" autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 pr-10 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-600"
+                    className="w-full border border-slate-300 rounded-lg px-3.5 py-3 pr-10 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-600"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                    className="absolute right-0 inset-y-0 px-4 text-slate-400 hover:text-slate-600"
                     aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -225,7 +152,7 @@ function LoginForm() {
               </div>
 
               {error && (
-                <div className="flex items-start gap-2 text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg p-3">
+                <div role="alert" className="flex items-start gap-2 text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg p-3">
                   <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" />
                   <span>{error}</span>
                 </div>
@@ -234,21 +161,17 @@ function LoginForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white text-sm font-semibold py-2.5 rounded-lg shadow-sm transition"
+                className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white text-sm font-semibold py-3 rounded-lg shadow-sm transition"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-                Masuk
+                {loading ? 'Memproses...' : 'Masuk'}
               </button>
 
-              <p className="text-[11px] text-slate-500 text-center pt-1">
-                {mode === 'driver'
-                  ? 'Belum punya akun atau lupa password? Hubungi admin Control Tower.'
-                  : 'Akun admin baru dibuat oleh admin lain dari menu Kelola Akun.'}
-              </p>
+              <p className="text-xs text-slate-500 text-center pt-2 leading-relaxed">Lupa kata sandi atau belum punya akun?<br />Hubungi admin Control Tower.</p>
             </form>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

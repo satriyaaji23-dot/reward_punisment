@@ -279,3 +279,49 @@ body {
     color: #c7d2fe;
   }
 }
+.login-brand {
+  background: radial-gradient(ellipse at top left, #dc263d, transparent 75%),
+    linear-gradient(145deg, #ac1230, #580d22);
+}
+
+body:has(dialog[open]) { overflow: hidden; }
+
+:where(button, a, select, input, textarea):focus-visible {
+  outline: 3px solid #3983e6;
+  outline-offset: 2px;
+}
+
+.dashboard-actions > :is(select, button) { min-height: 42px; }
+
+.metrics > div {
+  border-radius: 1rem;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 5%);
+}
+
+.metrics > div > div:first-child svg {
+  width: 2rem;
+  height: 2rem;
+  padding: 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.metrics .tabular-nums { letter-spacing: -0.035em; }
+main table { font-variant-numeric: tabular-nums; }
+html:not(.dark) main tbody tr:hover { background-color: #f1f5f9; }
+
+@media (max-width: 639px) {
+  .dashboard-actions > select {
+    min-width: 0;
+    padding-inline: 6px;
+    flex: 1 1 40%;
+    text-overflow: ellipsis;
+  }
+  .metrics > div { padding: 12px; }
+  .metrics > div > div:first-child svg { width: 18px; height: 18px; padding: 0; background: none; }
+}
+
+@media (max-width: 359px) {
+  .metrics { grid-template-columns: 1fr; }
+  .dashboard-actions > select { flex-basis: 100%; }
+}
