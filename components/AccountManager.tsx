@@ -277,7 +277,7 @@ export default function AccountManager() {
                   setSelectedDriver(null);
                 }}
                 placeholder="Ketik minimal 2 huruf nama driver..."
-                className="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-lg text-sm"
+                className="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-lg text-base sm:text-sm"
               />
             </div>
             {selectedDriver && (
@@ -317,7 +317,7 @@ export default function AccountManager() {
           <input
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-base sm:text-sm"
           />
         </div>
         <div>
@@ -326,7 +326,7 @@ export default function AccountManager() {
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase())}
             placeholder="huruf kecil, angka, titik"
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono"
+            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-base sm:text-sm font-mono"
           />
         </div>
         <div>
@@ -335,7 +335,7 @@ export default function AccountManager() {
             <input
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono"
+              className="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-lg text-base sm:text-sm font-mono"
             />
             <button
               type="button"
@@ -457,7 +457,7 @@ export default function AccountManager() {
                   </div>
                 )}
 
-                <div className="flex items-center justify-end gap-1.5">
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
                   <button
                     onClick={() => handleResetPassword(u)}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 hover:bg-slate-100 text-[11px]"

@@ -511,7 +511,7 @@ export default function ControlTowerDashboard() {
             <select aria-label="Bulan pengiriman"
               value={selectedPeriode}
               onChange={(e) => setSelectedPeriode(e.target.value)}
-              className="flex-1 sm:flex-none min-w-[140px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
+              className="flex-1 min-w-0 sm:flex-none sm:min-w-[140px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
             >
               {periodes.length === 0 && <option value="">Belum ada bulan</option>}
               {periodes.map((p) => (
@@ -524,7 +524,7 @@ export default function ControlTowerDashboard() {
             <select aria-label="Jenis armada"
               value={filterArmada}
               onChange={(e) => setFilterArmada(e.target.value as 'ALL' | 'INTERNAL' | 'MITRA')}
-              className="flex-1 sm:flex-none min-w-[136px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
+              className="flex-1 min-w-0 sm:flex-none sm:min-w-[140px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
             >
               <option value="ALL">Semua Armada</option>
               <option value="INTERNAL">Internal PT SILOG</option>
@@ -567,11 +567,11 @@ export default function ControlTowerDashboard() {
           <>
             <div className="metrics grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
               <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-emerald-600 shadow-sm min-w-0">
-                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold leading-tight gap-1">
                   <span>OTIF KIRIM (ON TIME)</span>
                   <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words tabular-nums">
+                <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words tabular-nums">
                   {kpi.otdPct}%
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
@@ -581,11 +581,11 @@ export default function ControlTowerDashboard() {
               </div>
 
               <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-red-600 shadow-sm min-w-0">
-                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold leading-tight gap-1">
                   <span>KASUS DRIVER FAULT</span>
                   <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
                 </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-red-600 break-words tabular-nums">
+                <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 text-red-600 break-words tabular-nums">
                   {kpi.totalDriverFault.toLocaleString('id-ID')}
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
@@ -597,11 +597,11 @@ export default function ControlTowerDashboard() {
               </div>
 
               <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-slate-800 dark:border-t-slate-400 shadow-sm min-w-0">
-                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold leading-tight gap-1">
                   <span>ESTIMASI PENCAIRAN (TGL {rules.policy.payout_day})</span>
                   <Wallet className="w-4 h-4 text-red-600 shrink-0" />
                 </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-slate-900 break-words tabular-nums">
+                <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 text-slate-900 break-words tabular-nums">
                   {formatRupiah(kpi.totalPayout)}
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
@@ -612,11 +612,11 @@ export default function ControlTowerDashboard() {
               </div>
 
               <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-amber-500 shadow-sm min-w-0">
-                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+                <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold leading-tight gap-1">
                   <span>DRIVER SALDO NEGATIF</span>
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                 </div>
-                <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-amber-700 break-words tabular-nums">
+                <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 text-amber-700 break-words tabular-nums">
                   {kpi.negDrivers} Driver
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
@@ -650,11 +650,12 @@ export default function ControlTowerDashboard() {
                   </p>
                   <div className="h-72">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={vendorChartData}>
+                      <BarChart data={vendorChartData} margin={{ top: 8, right: 8, left: -12, bottom: 8 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#334155' : '#e2e8f0'} />
                         <XAxis
                           dataKey="vendor"
                           tick={{ fontSize: 10, fill: isDark ? '#cbd5e1' : '#475569' }}
+                          tickFormatter={(v: string) => (v && v.length > 14 ? `${v.slice(0, 13)}…` : v)}
                           interval={0}
                           angle={-15}
                           textAnchor="end"
@@ -692,11 +693,12 @@ export default function ControlTowerDashboard() {
                   </p>
                   <div className="h-72">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={paretoChartData}>
+                      <BarChart data={paretoChartData} margin={{ top: 8, right: 8, left: -12, bottom: 8 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#334155' : '#e2e8f0'} />
                         <XAxis
                           dataKey="nama_rca"
                           tick={{ fontSize: 10, fill: isDark ? '#cbd5e1' : '#475569' }}
+                          tickFormatter={(v: string) => (v && v.length > 14 ? `${v.slice(0, 13)}…` : v)}
                           interval={0}
                           angle={-15}
                           textAnchor="end"
@@ -889,7 +891,7 @@ export default function ControlTowerDashboard() {
                           onChange={(e) =>
                             e.target.files?.[0] && handleUploadEvidence(row, e.target.files[0])
                           }
-                          className="w-full text-[11px]"
+                          className="w-full max-w-full text-[11px] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100"
                         />
                       )}
                     </div>
@@ -900,7 +902,7 @@ export default function ControlTowerDashboard() {
                         onChange={(e) =>
                           setDraftRca((prev) => ({ ...prev, [row.id]: e.target.value }))
                         }
-                        className="w-full max-w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                        className="w-full min-w-0 max-w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
                       >
                         {rules.rcaOptions.map((opt) => (
                           <option key={opt.code} value={opt.code}>
@@ -1231,26 +1233,30 @@ export default function ControlTowerDashboard() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-5 gap-1.5 bg-slate-50 border border-slate-200 rounded-lg p-2 text-center text-[11px]">
+                    <div className="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-center text-[11px]">
                       <div>
                         <span className="text-slate-500 block">Trip</span>
                         <span className="font-semibold text-slate-800">{r.total_trip}</span>
                       </div>
                       <div>
-                        <span className="text-slate-500 block">Raw</span>
+                        <span className="text-slate-500 block">Ontime</span>
+                        <span className="font-semibold text-slate-800">{r.total_ontime}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">Fault</span>
+                        <span className="font-semibold text-red-600">{r.driver_fault}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">OTD Raw</span>
                         <span className="font-semibold text-slate-800">{r.otd_raw_pct}%</span>
                       </div>
                       <div>
-                        <span className="text-slate-500 block">Adj.</span>
+                        <span className="text-slate-500 block">OTD Adj.</span>
                         <span className="font-semibold text-blue-700">{r.otd_adjusted_pct}%</span>
                       </div>
                       <div>
                         <span className="text-slate-500 block">In-Full</span>
                         <span className="font-semibold text-slate-800">{r.in_full_pct}%</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block">Fault</span>
-                        <span className="font-semibold text-red-600">{r.driver_fault}</span>
                       </div>
                     </div>
 

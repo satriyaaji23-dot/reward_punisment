@@ -509,7 +509,7 @@ export default function DriverPortalPage() {
         <select aria-label="Bulan pengiriman"
           value={selectedPeriode}
           onChange={(e) => setSelectedPeriode(e.target.value)}
-          className="flex-1 sm:flex-none min-w-[140px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
+          className="flex-1 min-w-0 sm:flex-none sm:min-w-[140px] bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
         >
           {periodes.length === 0 && <option value="">Belum ada bulan</option>}
           {periodes.map((p) => (
@@ -531,11 +531,11 @@ export default function DriverPortalPage() {
         <>
           <div className="metrics grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
             <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-emerald-600 shadow-sm min-w-0">
-              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold leading-tight gap-1">
                 <span>OTIF KIRIM (RAW)</span>
                 <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
               </div>
-              <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words tabular-nums">
+              <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words tabular-nums">
                 {summary ? `${summary.otd_raw_pct}%` : '0%'}
               </p>
               <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
@@ -544,11 +544,11 @@ export default function DriverPortalPage() {
             </div>
 
             <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-slate-800 dark:border-t-slate-400 shadow-sm min-w-0">
-              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold leading-tight gap-1">
                 <span>OTD ADJUSTED &amp; IN-FULL</span>
                 <Award className="w-4 h-4 text-red-600 shrink-0" />
               </div>
-              <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-slate-900 break-words tabular-nums">
+              <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 text-slate-900 break-words tabular-nums">
                 {summary ? `${summary.otd_adjusted_pct}%` : '0%'}
               </p>
               <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
@@ -558,11 +558,11 @@ export default function DriverPortalPage() {
             </div>
 
             <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-red-600 shadow-sm min-w-0">
-              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold leading-tight gap-1">
                 <span>DRIVER FAULT &amp; STATUS</span>
                 <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
               </div>
-              <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-red-600 break-words tabular-nums">
+              <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 text-red-600 break-words tabular-nums">
                 {summary?.driver_fault ?? 0} Kasus
               </p>
               <div className="mt-1.5">
@@ -575,11 +575,11 @@ export default function DriverPortalPage() {
             </div>
 
             <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 border-t-2 border-t-emerald-600 shadow-sm min-w-0">
-              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold gap-1">
+              <div className="flex items-center justify-between text-slate-500 text-[11px] sm:text-xs font-semibold leading-tight gap-1">
                 <span>ESTIMASI PENCAIRAN (TGL {rules.policy.payout_day})</span>
                 <Wallet className="w-4 h-4 text-emerald-600 shrink-0" />
               </div>
-              <p className="text-lg sm:text-2xl font-bold mt-1.5 sm:mt-2 text-emerald-700 break-words tabular-nums">
+              <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 text-emerald-700 break-words tabular-nums">
                 {formatRupiah(payout)}
               </p>
               <p className="text-[11px] sm:text-xs text-slate-500 mt-1 break-words">
@@ -1036,7 +1036,7 @@ export default function DriverPortalPage() {
                                 {formatDateTimeId(row.rencana_tiba)}
                               </strong>
                             </div>
-                            <div>
+                            <div className="col-span-2 sm:col-span-1">
                               <span className="text-slate-500 block">Tgl Tiba</span>
                               <strong className="text-red-600">
                                 {formatDateTimeId(row.tgl_tiba)}
@@ -1045,7 +1045,7 @@ export default function DriverPortalPage() {
                           </div>
                         </div>
 
-                        <div className="text-right">
+                        <div className="w-full sm:w-auto flex sm:block items-center justify-between sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                           <p className="text-[11px] text-slate-500">Dampak R&amp;P</p>
                           <p
                             className={`text-sm font-bold ${
@@ -1059,7 +1059,7 @@ export default function DriverPortalPage() {
                               href={row.bukti_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-block mt-1 text-xs text-blue-600 underline font-medium"
+                              className="inline-block sm:mt-1 text-xs text-blue-600 underline font-medium"
                             >
                               Lihat Bukti Terunggah
                             </a>
@@ -1096,7 +1096,7 @@ export default function DriverPortalPage() {
                                 onChange={(e) =>
                                   setFormRca((prev) => ({ ...prev, [row.id]: e.target.value }))
                                 }
-                                className="w-full max-w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"
+                                className="w-full min-w-0 max-w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"
                               >
                                 {rules.rcaOptions.map((opt) => (
                                   <option key={opt.code} value={opt.code}>
@@ -1456,7 +1456,7 @@ export default function DriverPortalPage() {
                   nilai (punishment).
                 </p>
               </div>
-              <div className="overflow-y-auto max-h-96 border border-slate-200 rounded-lg">
+              <div className="overflow-auto max-h-96 border border-slate-200 rounded-lg">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-100 text-slate-600 uppercase sticky top-0">
                     <tr>

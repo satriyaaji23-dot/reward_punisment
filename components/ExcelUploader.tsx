@@ -365,13 +365,13 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
       <div>
         <h2 className="text-lg font-semibold text-slate-800">
           Import Data OTIF Non-Semen (Excel PT SILOG)
         </h2>
-        <p className="text-sm text-slate-500 mt-1">
-          Unggah file <code className="bg-slate-100 px-1.5 py-0.5 rounded">OTIF_NON SEMEN_*.xlsx</code> (sheet{' '}
+        <p className="text-sm text-slate-500 mt-1 break-words">
+          Unggah file <code className="bg-slate-100 px-1.5 py-0.5 rounded break-all">OTIF_NON SEMEN_*.xlsx</code> (sheet{' '}
           <strong>DATA</strong>). Sistem otomatis mengelompokkan data per bulan kalender
           (pembayaran tanggal {rules.policy.payout_day} bulan berikutnya),
           menormalisasi {rules.rcaOptions.length} RCA aktif, memperbaiki Std. Waktu kosong/0 dengan rumus jarak, dan menghitung estimasi R&amp;P.
@@ -379,7 +379,7 @@ export default function ExcelUploader({ onSuccess, rules = DEFAULT_RULES }: Prop
       </div>
 
       <label
-        className={`flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-10 transition ${
+        className={`flex flex-col items-center justify-center text-center border-2 border-dashed rounded-xl p-6 sm:p-10 transition ${
           loading
             ? 'border-slate-200 bg-slate-50 cursor-not-allowed'
             : 'border-slate-300 cursor-pointer hover:border-red-500 hover:bg-red-50/30'

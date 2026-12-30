@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { LogOut, Menu, Truck, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import NotificationBell from '@/components/NotificationBell';
@@ -80,18 +80,23 @@ export default function DashboardShell({
     });
   }
 
-  const drawer = useRef<HTMLDialogElement>(null);
-
   useEffect(() => {
-    const panel = drawer.current;
-    if (!drawerOpen || !panel) return;
+    if (!drawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const desktop = window.matchMedia('(min-width: 1024px)');
-    const close = () => panel.close();
-    panel.showModal();
-    desktop.addEventListener('change', close);
+    const closeOnDesktop = () => {
+      if (desktop.matches) setDrawerOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    desktop.addEventListener('change', closeOnDesktop);
+    document.addEventListener('keydown', onKeyDown);
     return () => {
-      desktop.removeEventListener('change', close);
-      panel.close();
+      document.body.style.overflow = prevOverflow;
+      desktop.removeEventListener('change', closeOnDesktop);
+      document.removeEventListener('keydown', onKeyDown);
     };
   }, [drawerOpen]);
 
@@ -217,26 +222,35 @@ export default function DashboardShell({
         {desktopSidebarOpen && sidebarContent(false)}
       </aside>
 
-      <dialog
-        ref={drawer}
+      {/* Mobile Drawer Backdrop */}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Slide-Over Sidebar */}
+      <aside
+        role="dialog"
+        aria-modal="true"
         aria-label="Menu utama"
-        onClose={() => setDrawerOpen(false)}
-        onClick={event => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-64 max-w-[90vw] backdrop:bg-slate-950/50"
+        className={`fixed inset-y-0 left-0 z-50 h-[100dvh] w-64 max-w-[85vw] border-r border-slate-200 dark:border-[#2e4161] shadow-2xl transform transition-transform duration-200 ease-out lg:hidden ${
+          drawerOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
       >
         {sidebarContent(true)}
-      </dialog>
+      </aside>
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky White Top Bar */}
         <header className="md:sticky top-0 z-30 bg-white dark:bg-[#131c2e] border-b border-slate-200 dark:border-[#2e4161]">
           <div className={`h-[3px] w-full bg-red-600 ${desktopSidebarOpen ? 'lg:hidden' : ''}`} />
-          <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="w-full mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-2.5">
             {/* Left: Sidebar Toggle + Page Title */}
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="order-1 flex items-center gap-2 sm:gap-3 min-w-0 flex-1 xl:flex-none">
               {/* Mobile drawer button */}
               <button
                 type="button"
@@ -262,9 +276,9 @@ export default function DashboardShell({
                 <Menu className="w-5 h-5" />
               </button>
 
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-xl tracking-tight font-bold text-slate-900 dark:text-white">
+                  <h1 className="text-sm sm:text-xl tracking-tight font-bold text-slate-900 dark:text-white truncate">
                     {pageTitle}
                   </h1>
                   <span
@@ -283,21 +297,25 @@ export default function DashboardShell({
                   </span>
                 </div>
                 {pageSubtitle && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  <p className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     {pageSubtitle}
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Right: Filters, Actions, Theme & Notifications */}
-            <div className="dashboard-actions w-full xl:w-auto max-w-full flex flex-wrap items-center justify-end gap-2 text-xs sm:text-sm">
-              {headerActions}
-              <div className="flex items-center gap-2 ml-auto md:ml-0">
-                <ThemeToggle />
-                <NotificationBell onNavigateShipment={onNavigateShipment} />
-              </div>
+            {/* Utility buttons (Top-right on mobile, far right on xl) */}
+            <div className="order-2 xl:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <ThemeToggle />
+              <NotificationBell onNavigateShipment={onNavigateShipment} />
             </div>
+
+            {/* Header Actions / Filters (Second row on mobile, inline on xl) */}
+            {headerActions && (
+              <div className="dashboard-actions order-3 xl:order-2 w-full xl:w-auto xl:ml-auto flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 text-xs sm:text-sm min-w-0">
+                {headerActions}
+              </div>
+            )}
           </div>
         </header>
 

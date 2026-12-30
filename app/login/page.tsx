@@ -84,11 +84,11 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#090e1a] grid grid-rows-[auto_1fr] lg:grid-rows-1 grid-cols-1 lg:grid-cols-12 transition-colors">
+    <div className="min-h-[100dvh] bg-slate-50 dark:bg-[#090e1a] grid grid-rows-[auto_1fr] lg:grid-rows-1 grid-cols-1 lg:grid-cols-12 transition-colors">
       <ThemeToggle variant="floating" />
 
-      <aside className="login-brand lg:col-span-6 text-white px-6 py-6 sm:px-12 lg:p-14 flex flex-col justify-between gap-10 overflow-hidden">
-        <div className="flex items-center gap-3 pr-12">
+      <aside className="login-brand lg:col-span-6 text-white px-5 py-4 sm:px-12 lg:p-14 flex flex-col justify-between gap-10 overflow-hidden">
+        <div className="flex items-center gap-3 pr-14 lg:pr-0">
           <Truck className="w-9 h-9 shrink-0" />
           <div>
             <p className="font-black tracking-widest text-xl">SILOG</p>
@@ -109,7 +109,7 @@ function LoginForm() {
         </div>
         <p className="hidden lg:block text-xs text-red-100">Departemen Control Tower</p>
       </aside>
-      <main className="lg:col-span-6 flex items-center justify-center p-5 sm:p-10">
+      <main className="lg:col-span-6 flex items-start sm:items-center justify-center p-4 sm:p-10">
         <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-900/5 p-6 sm:p-10">
           <div className="mb-7">
             <p className="text-xs uppercase tracking-widest text-red-700 font-bold">Portal OTIF</p>

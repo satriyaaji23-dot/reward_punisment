@@ -526,6 +526,9 @@ export default function RulesManager({
             </div>
           </div>
 
+          <p className="md:hidden text-[11px] text-slate-400">
+            Geser tabel ke samping untuk melihat semua kolom &rarr;
+          </p>
           <div className="overflow-x-auto border border-slate-200 rounded-lg">
             <table className="w-full text-xs text-left">
               <thead className="bg-slate-100 text-slate-600 uppercase">
@@ -686,7 +689,7 @@ export default function RulesManager({
           onSubmit={handleSavePolicy}
           className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 min-w-0"
         >
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-slate-800 flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-red-600" />
@@ -992,6 +995,9 @@ export default function RulesManager({
           </div>
         )}
 
+        <p className="md:hidden text-[11px] text-slate-400">
+          Geser tabel ke samping untuk melihat semua kolom &rarr;
+        </p>
         <div className="overflow-x-auto border border-slate-200 rounded-lg">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-100 text-slate-600 uppercase">

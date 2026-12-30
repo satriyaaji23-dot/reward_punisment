@@ -103,7 +103,7 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
     loadNotifications();
   }, [loadNotifications]);
 
-  // Close popover on outside click
+  // Close popover on outside click or Escape key
   useEffect(() => {
     if (!open) return;
     function handleMouseDown(e: MouseEvent) {
@@ -111,8 +111,15 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
         setOpen(false);
       }
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false);
+    }
     document.addEventListener('mousedown', handleMouseDown);
-    return () => document.removeEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [open]);
 
   // Realtime subscription
@@ -199,7 +206,7 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="Notifikasi"
-          className="relative flex items-center justify-center p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 dark:text-slate-200 transition"
+          className="relative flex items-center justify-center min-h-[38px] min-w-[38px] p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-700 dark:text-slate-200 transition"
         >
           <Bell className="w-4 h-4" />
           {unreadCount > 0 && (
@@ -210,24 +217,40 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
         </button>
 
         {open && (
-          <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 z-50 overflow-hidden max-h-[75vh] flex flex-col">
-            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-              <div>
-                <p className="text-xs font-semibold text-slate-800">Notifikasi</p>
-                <p className="text-[11px] text-slate-500">
-                  {unreadCount > 0 ? `${unreadCount} belum dibaca` : 'Semua sudah dibaca'}
-                </p>
+          <>
+            <div
+              className="fixed inset-0 z-40 bg-slate-900/30 sm:hidden"
+              onClick={() => setOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="fixed inset-x-3 top-[60px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 z-50 overflow-hidden max-h-[75dvh] flex flex-col">
+              <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-800">Notifikasi</p>
+                  <p className="text-[11px] text-slate-500">
+                    {unreadCount > 0 ? `${unreadCount} belum dibaca` : 'Semua sudah dibaca'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllRead}
+                      className="flex items-center gap-1 text-[11px] font-medium text-red-600 hover:text-red-700"
+                    >
+                      <CheckCheck className="w-3.5 h-3.5" /> Tandai semua dibaca
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Tutup notifikasi"
+                    className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-              {unreadCount > 0 && (
-                <button
-                  type="button"
-                  onClick={markAllRead}
-                  className="flex items-center gap-1 text-[11px] font-medium text-red-600 hover:text-red-700"
-                >
-                  <CheckCheck className="w-3.5 h-3.5" /> Tandai semua dibaca
-                </button>
-              )}
-            </div>
 
             <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
               {items.length === 0 ? (
@@ -283,7 +306,8 @@ export default function NotificationBell({ onNavigateShipment }: Props) {
                 })
               )}
             </div>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
