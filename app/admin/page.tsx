@@ -1,5 +1,6 @@
 'use client';
 
+import RateRing from '@/components/RateRing';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart,
@@ -571,9 +572,12 @@ export default function ControlTowerDashboard() {
                   <span>OTIF KIRIM (ON TIME)</span>
                   <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
-                <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words tabular-nums">
-                  {kpi.otdPct}%
-                </p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
+                  <p className="text-xl sm:text-3xl font-bold break-words tabular-nums">
+                    {kpi.otdPct}%
+                  </p>
+                  <RateRing value={kpi.otdPct} />
+                </div>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                   {kpi.totalTrip.toLocaleString('id-ID')} trip &bull; In-Full {kpi.inFullPct}% &bull; True OTIF{' '}
                   {kpi.trueOtifPct}%

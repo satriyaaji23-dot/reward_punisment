@@ -1,5 +1,6 @@
 'use client';
 
+import RateRing from '@/components/RateRing';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -535,9 +536,12 @@ export default function DriverPortalPage() {
                 <span>OTIF KIRIM (RAW)</span>
                 <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
               </div>
-              <p className="text-base sm:text-2xl font-bold mt-1.5 sm:mt-2 break-words tabular-nums">
-                {summary ? `${summary.otd_raw_pct}%` : '0%'}
-              </p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
+                <p className="text-xl sm:text-3xl font-bold break-words tabular-nums">
+                  {summary ? `${summary.otd_raw_pct}%` : '0%'}
+                </p>
+                <RateRing value={summary?.otd_raw_pct ?? 0} />
+              </div>
               <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                 {summary?.total_ontime ?? 0} ontime dari {summary?.total_trip ?? 0} trip
               </p>

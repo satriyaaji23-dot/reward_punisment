@@ -240,7 +240,7 @@ export default function DashboardShell({
           drawerOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {sidebarContent(true)}
+        {drawerOpen && sidebarContent(true)}
       </aside>
 
       {/* Main Column */}
@@ -277,8 +277,8 @@ export default function DashboardShell({
               </button>
 
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <h1 className="text-sm sm:text-xl tracking-tight font-bold text-slate-900 dark:text-white truncate">
+                <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+                  <h1 className="text-sm sm:text-xl tracking-tight font-bold text-slate-900 dark:text-white max-w-full break-words sm:truncate">
                     {pageTitle}
                   </h1>
                   <span
